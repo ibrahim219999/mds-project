@@ -1,0 +1,56 @@
+@model IReadOnlyList<FeedbackIndexItem>
+@{
+    ViewData["Title"] = "Customer feedback";
+}
+<link rel="stylesheet" href="~/css/collab.css" asp-append-version="true" />
+
+<h1 class="h3 mb-3">Customer feedback</h1>
+<partial name="~/Views/Account/_Flash.cshtml" />
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">None of your reviews are shared or commented on yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Review</th>
+                    <th>Status</th>
+                    <th class="text-center">Shared with</th>
+                    <th class="text-center">Comments</th>
+                    <th class="text-center">Unread</th>
+                    <th>Latest comment</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Title</td>
+                        <td><span class="badge bg-secondary">@item.Status</span></td>
+                        <td class="text-center">@item.ActiveShares</td>
+                        <td class="text-center">@item.CommentCount</td>
+                        <td class="text-center">
+                            @if (item.UnreadCount > 0)
+                            {
+                                <span class="badge bg-danger">@item.UnreadCount</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">0</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">@(item.LastActivity.HasValue ? CollabFormat.Utc(item.LastActivity.Value) : "-")</td>
+                        <td class="text-end">
+                            <a class="btn btn-outline-primary btn-sm" asp-action="Review" asp-route-reviewId="@item.ReviewId">Open</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

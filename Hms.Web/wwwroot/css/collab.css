@@ -1,0 +1,38 @@
+/* Styles for the Access and Collaboration pages (Member B). */
+.comment {
+  border-left: 4px solid #adb5bd;
+  background: #f8f9fa;
+  border-radius: 0.25rem;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.6rem;
+}
+
+.comment-employee {
+  border-left-color: #0d6efd;
+}
+
+.comment-customer {
+  border-left-color: #6c757d;
+}
+
+.comment-unread {
+  background: #fff8e1;
+  border-left-color: #ffc107;
+}
+
+.comment-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  .no-print,
+  header,
+  footer {
+    display: none !important;
+  }
+
+  .report-notice {
+    break-inside: avoid;
+  }
+}

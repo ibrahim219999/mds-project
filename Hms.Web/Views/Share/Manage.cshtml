@@ -1,0 +1,112 @@
+@model ShareManageViewModel
+@{
+    ViewData["Title"] = "Share: " + Model.Title;
+}
+<link rel="stylesheet" href="~/css/collab.css" asp-append-version="true" />
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/Reviews">My reviews</a></li>
+        <li class="breadcrumb-item"><a href="/Reviews/Details/@Model.ReviewId">@Model.Title</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Sharing</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+    <div>
+        <h1 class="h3 mb-1">Share &ldquo;@Model.Title&rdquo;</h1>
+        <div class="text-muted">Device: @Model.Device &middot; Status: <span class="badge bg-secondary">@Model.Status</span></div>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary btn-sm" href="/Feedback/Review/@Model.ReviewId">Customer feedback</a>
+        <a class="btn btn-outline-secondary btn-sm" href="/Report/Review/@Model.ReviewId">Report</a>
+    </div>
+</div>
+
+<partial name="~/Views/Account/_Flash.cshtml" />
+
+<div class="card mb-4">
+    <div class="card-header">Share with a customer</div>
+    <div class="card-body">
+        @if (Model.AvailableCustomers.Count == 0)
+        {
+            <p class="mb-0 text-muted">Every customer already has access. You can <a href="/Users/Create">add another customer account</a>.</p>
+        }
+        else
+        {
+            <form asp-action="Add" method="post" class="row g-2 align-items-end" data-collab-form>
+                <input type="hidden" name="reviewId" value="@Model.ReviewId" />
+                <div class="col-md-8">
+                    <label for="customerId" class="form-label">Customer</label>
+                    <select id="customerId" name="customerId" class="form-select" required>
+                        <option value="">Choose a customer...</option>
+                        @foreach (var customer in Model.AvailableCustomers)
+                        {
+                            <option value="@customer.Id">@customer.Label</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">Share</button>
+                </div>
+            </form>
+        }
+    </div>
+</div>
+
+<h2 class="h5">Who has access (@Model.ActiveShares.Count)</h2>
+@if (Model.ActiveShares.Count == 0)
+{
+    <p class="text-muted">Nobody yet. This review is private.</p>
+}
+else
+{
+    <div class="table-responsive mb-4">
+        <table class="table align-middle">
+            <thead><tr><th>Customer</th><th>Organisation</th><th>Email</th><th>Shared</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var share in Model.ActiveShares)
+                {
+                    <tr>
+                        <td>@share.CustomerName</td>
+                        <td>@share.Organisation</td>
+                        <td>@share.Email</td>
+                        <td class="text-nowrap">@CollabFormat.Utc(share.SharedAt)</td>
+                        <td class="text-end">
+                            <form asp-action="Revoke" method="post" data-collab-form data-confirm="Withdraw access for @share.CustomerName?">
+                                <input type="hidden" name="reviewId" value="@Model.ReviewId" />
+                                <input type="hidden" name="shareId" value="@share.ShareId" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Revoke</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (Model.RevokedShares.Count > 0)
+{
+    <h2 class="h5">Withdrawn access</h2>
+    <div class="table-responsive">
+        <table class="table table-sm text-muted align-middle">
+            <thead><tr><th>Customer</th><th>Organisation</th><th>Shared</th><th>Revoked</th></tr></thead>
+            <tbody>
+                @foreach (var share in Model.RevokedShares)
+                {
+                    <tr>
+                        <td>@share.CustomerName</td>
+                        <td>@share.Organisation</td>
+                        <td class="text-nowrap">@CollabFormat.Utc(share.SharedAt)</td>
+                        <td class="text-nowrap">@(share.RevokedAt.HasValue ? CollabFormat.Utc(share.RevokedAt.Value) : "")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/collab.js" asp-append-version="true"></script>
+}

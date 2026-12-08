@@ -1,5 +1,52 @@
-@* MEMBER B: navigation for sharing, the customer portal and account links. Edit freely. *@
+@using Hms.Web.Services.Collab
+@inject IConfiguration Config
+@inject ICommentService Comments
+@* MEMBER B: navigation for sharing, the customer portal and account links. *@
+@{
+    var devAuth = Config.GetValue<bool>("Auth:UseDevAuth");
+}
 @if (User.IsCustomer())
 {
     <li class="nav-item"><a class="nav-link" href="/Portal">Shared with me</a></li>
+}
+@if (User.IsEmployee())
+{
+    var unread = await Comments.CountUnreadAsync(User.GetUserId() ?? string.Empty);
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Customers
+            @if (unread > 0)
+            {
+                <span class="badge bg-danger" title="Unread customer comments">@unread</span>
+            }
+        </a>
+        <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="/Feedback">Customer feedback
+                @if (unread > 0)
+                {
+                    <span class="badge bg-danger">@unread</span>
+                }
+            </a></li>
+            <li><a class="dropdown-item" href="/Users">Customer accounts</a></li>
+            <li><a class="dropdown-item" href="/Users/Audit">Audit log</a></li>
+        </ul>
+    </li>
+}
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <li class="nav-item"><span class="navbar-text ms-lg-3">@User.Identity.Name</span></li>
+    @if (!devAuth)
+    {
+        <li class="nav-item">
+            <form method="post" action="/Account/Logout" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-link nav-link">Log out</button>
+            </form>
+        </li>
+    }
+}
+else
+{
+    <li class="nav-item"><a class="nav-link" href="/Account/Login">Log in</a></li>
+    <li class="nav-item"><a class="nav-link" href="/Account/Register">Register</a></li>
 }

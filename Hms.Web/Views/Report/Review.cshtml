@@ -1,0 +1,95 @@
+@model ReportViewModel
+@{
+    ViewData["Title"] = "Report: " + Model.Title;
+}
+<link rel="stylesheet" href="~/css/collab.css" asp-append-version="true" />
+
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <a href="/Reviews/Details/@Model.ReviewId" class="btn btn-link ps-0">&larr; Back to the review</a>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary" data-print>Print</button>
+        <a class="btn btn-primary" asp-action="Pdf" asp-route-reviewId="@Model.ReviewId">Download PDF</a>
+    </div>
+</div>
+
+<article class="report">
+    <header class="mb-4">
+        <p class="text-uppercase text-muted small mb-1">Risk review report</p>
+        <h1 class="h2">@Model.Title</h1>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Device under review</dt>
+            <dd class="col-sm-9">@Model.Device</dd>
+            <dt class="col-sm-3">Status</dt>
+            <dd class="col-sm-9">@Model.Status</dd>
+            <dt class="col-sm-3">Prepared by</dt>
+            <dd class="col-sm-9">@Model.PreparedBy</dd>
+            <dt class="col-sm-3">Shared with</dt>
+            <dd class="col-sm-9">@(Model.SharedWith.Count == 0 ? "Nobody (private)" : string.Join(", ", Model.SharedWith))</dd>
+            <dt class="col-sm-3">Generated</dt>
+            <dd class="col-sm-9">@CollabFormat.Utc(Model.GeneratedAt)</dd>
+        </dl>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <section class="mb-4">
+            <h2 class="h5">Description</h2>
+            <p class="comment-text">@Model.Description</p>
+        </section>
+    }
+
+    <section class="mb-4">
+        <h2 class="h5">Findings</h2>
+        <p class="comment-text">@(string.IsNullOrWhiteSpace(Model.Findings) ? "No findings recorded." : Model.Findings)</p>
+    </section>
+
+    <section class="mb-4">
+        <h2 class="h5">Summary by relevance</h2>
+        <table class="table table-bordered w-auto">
+            <thead>
+                <tr><th>High</th><th>Medium</th><th>Low</th><th>Not rated</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>@Model.HighCount</td>
+                    <td>@Model.MediumCount</td>
+                    <td>@Model.LowCount</td>
+                    <td>@Model.NotRatedCount</td>
+                    <td><strong>@Model.TotalNotices</strong></td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2 class="h5">Notices</h2>
+        @if (Model.Notices.Count == 0)
+        {
+            <p class="text-muted">No notices have been selected for this review.</p>
+        }
+        @foreach (var notice in Model.Notices)
+        {
+            <div class="card mb-2 report-notice">
+                <div class="card-body py-2">
+                    <div class="d-flex flex-wrap justify-content-between">
+                        <strong>@notice.RecallNumber &middot; @notice.TradeName</strong>
+                        <span>
+                            <span class="badge bg-dark">@CollabFormat.ClassText(notice.RecallClass)</span>
+                            <span class="badge @CollabFormat.RelevanceBadge(notice.Relevance)">@CollabFormat.RelevanceText(notice.Relevance)</span>
+                        </span>
+                    </div>
+                    <div class="small text-muted">@notice.FirmName &middot; posted @CollabFormat.Date(notice.PostedDate)</div>
+                    <div>Reason: @notice.RecallReason</div>
+                    @if (!string.IsNullOrWhiteSpace(notice.EmployeeComment))
+                    {
+                        <div class="fst-italic">Comment: @notice.EmployeeComment</div>
+                    }
+                </div>
+            </div>
+        }
+    </section>
+</article>
+
+@section Scripts {
+    <script src="~/js/collab.js" asp-append-version="true"></script>
+}
