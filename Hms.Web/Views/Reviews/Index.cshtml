@@ -1,0 +1,56 @@
+@model IReadOnlyList<ReviewListItem>
+@{
+    ViewData["Title"] = "My reviews";
+}
+<partial name="~/Views/Search/_Assets.cshtml" />
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">My risk reviews</h1>
+    <a class="btn btn-primary" asp-action="Create">New review</a>
+</div>
+<partial name="~/Views/Search/_Alerts.cshtml" />
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info" role="status">
+        <h2 class="h5 alert-heading">No reviews yet</h2>
+        <p class="mb-2">A risk review stores the recall notices that matter for one device, with your comments and findings.</p>
+        <a class="btn btn-primary btn-sm" asp-action="Create">Create your first review</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <caption class="visually-hidden">Your risk reviews, most recently updated first</caption>
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Title</th>
+                    <th scope="col">Device</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Notices</th>
+                    <th scope="col" class="text-end">High relevance</th>
+                    <th scope="col">Last updated</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var review in Model)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@review.Id" class="fw-semibold">@review.Title</a></td>
+                        <td>@review.DeviceUnderReview</td>
+                        <td><partial name="_StatusBadge" model="review.Status" /></td>
+                        <td class="text-end">@review.NoticeCount</td>
+                        <td class="text-end">@review.HighCount</td>
+                        <td class="text-nowrap">@review.UpdatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm")</td>
+                        <td class="text-nowrap text-end">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@review.Id">Open</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@review.Id">Edit</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@review.Id">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

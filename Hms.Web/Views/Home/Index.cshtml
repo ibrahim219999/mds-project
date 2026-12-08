@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Home";
+}
+<div class="py-4">
+    <h1 class="display-6">Medical Device Safety and Recall Notice Platform</h1>
+    <p class="lead">Search recall notices, build risk reviews, and share findings with customers.</p>
+
+    @if (User.IsEmployee())
+    {
+        <div class="d-flex gap-2">
+            <a class="btn btn-primary" href="/Search">Search notices</a>
+            <a class="btn btn-outline-primary" href="/Reviews">My risk reviews</a>
+        </div>
+    }
+    else if (User.IsCustomer())
+    {
+        <a class="btn btn-primary" href="/Portal">Findings shared with me</a>
+    }
+    else
+    {
+        <a class="btn btn-primary" href="/Account/Login">Log in</a>
+    }
+</div>

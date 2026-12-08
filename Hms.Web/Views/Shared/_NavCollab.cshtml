@@ -1,0 +1,5 @@
+@* MEMBER B: navigation for sharing, the customer portal and account links. Edit freely. *@
+@if (User.IsCustomer())
+{
+    <li class="nav-item"><a class="nav-link" href="/Portal">Shared with me</a></li>
+}

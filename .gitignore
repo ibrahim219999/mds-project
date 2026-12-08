@@ -1,0 +1,21 @@
+# Build output
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+coverage*/
+*.log
+
+# Local SQLite database (created and seeded on first run)
+*.db
+*.db-shm
+*.db-wal
+
+# Course material (not for GitHub)
+ref/
+
+# Editor / OS
+.idea/
+Thumbs.db
+.DS_Store

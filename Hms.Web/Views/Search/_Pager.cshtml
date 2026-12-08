@@ -1,0 +1,42 @@
+@model SearchPageViewModel
+@{
+    var result = Model.Result!;
+    var controller = ViewData["Controller"] as string ?? "Search";
+    var first = Math.Max(1, result.Page - 2);
+    var last = Math.Min(result.TotalPages, result.Page + 2);
+}
+@if (result.TotalPages > 1)
+{
+    <nav aria-label="Result pages">
+        <ul class="pagination pagination-sm flex-wrap">
+            <li class="page-item @(result.HasPrevious ? "" : "disabled")">
+                <a class="page-link" asp-controller="@controller" asp-action="Index" asp-all-route-data="@Model.Criteria.ToRouteValues(result.Page - 1)">Previous</a>
+            </li>
+            @if (first > 1)
+            {
+                <li class="page-item"><a class="page-link" asp-controller="@controller" asp-action="Index" asp-all-route-data="@Model.Criteria.ToRouteValues(1)">1</a></li>
+                @if (first > 2)
+                {
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                }
+            }
+            @for (var p = first; p <= last; p++)
+            {
+                <li class="page-item @(p == result.Page ? "active" : "")" aria-current="@(p == result.Page ? "page" : null)">
+                    <a class="page-link" asp-controller="@controller" asp-action="Index" asp-all-route-data="@Model.Criteria.ToRouteValues(p)">@p</a>
+                </li>
+            }
+            @if (last < result.TotalPages)
+            {
+                @if (last < result.TotalPages - 1)
+                {
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                }
+                <li class="page-item"><a class="page-link" asp-controller="@controller" asp-action="Index" asp-all-route-data="@Model.Criteria.ToRouteValues(result.TotalPages)">@result.TotalPages</a></li>
+            }
+            <li class="page-item @(result.HasNext ? "" : "disabled")">
+                <a class="page-link" asp-controller="@controller" asp-action="Index" asp-all-route-data="@Model.Criteria.ToRouteValues(result.Page + 1)">Next</a>
+            </li>
+        </ul>
+    </nav>
+}

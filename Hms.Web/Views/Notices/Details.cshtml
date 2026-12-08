@@ -1,0 +1,154 @@
+@model NoticeDetailsViewModel
+@{
+    var notice = Model.Notice;
+    ViewData["Title"] = "Notice " + notice.RecallNumber;
+    var returnUrl = "/Notices/Details/" + notice.Id;
+    string Date(DateTime? value) => value?.ToString("d MMMM yyyy") ?? "Not recorded";
+}
+<partial name="~/Views/Search/_Assets.cshtml" />
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Search" asp-action="Index">Search</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@notice.RecallNumber</li>
+    </ol>
+</nav>
+<partial name="~/Views/Search/_Alerts.cshtml" />
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0">@(string.IsNullOrWhiteSpace(notice.TradeName) ? notice.RecallNumber : notice.TradeName)</h1>
+    <partial name="~/Views/Search/_ClassBadge.cshtml" model="notice.RecallClass" />
+    @if (notice.TerminationDate == null)
+    {
+        <span class="badge text-bg-light border">Ongoing</span>
+    }
+    else
+    {
+        <span class="badge text-bg-secondary">Terminated</span>
+    }
+</div>
+<p class="text-muted">Recall number @notice.RecallNumber</p>
+
+<div class="alert alert-secondary" role="note">
+    <strong>@RecallClassInfo.Label(notice.RecallClass) (@RecallClassInfo.Severity(notice.RecallClass).ToLowerInvariant()):</strong>
+    @RecallClassInfo.Explanation(notice.RecallClass)
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card mb-3">
+            <div class="card-header">Notice details</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Recall number</dt>
+                    <dd class="col-sm-8">@notice.RecallNumber</dd>
+                    <dt class="col-sm-4">Trade name</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(notice.TradeName) ? "Not recorded" : notice.TradeName)</dd>
+                    <dt class="col-sm-4">Firm</dt>
+                    <dd class="col-sm-8">@notice.FirmName <span class="text-muted">(FEI @notice.FeiNumber)</span></dd>
+                    <dt class="col-sm-4">Product code</dt>
+                    <dd class="col-sm-8">@notice.ProductCode - @notice.ProductCodeName</dd>
+                    <dt class="col-sm-4">Regulation number</dt>
+                    <dd class="col-sm-8">@notice.RegulationNumber</dd>
+                    <dt class="col-sm-4">Classified</dt>
+                    <dd class="col-sm-8">@Date(notice.ClassificationDate)</dd>
+                    <dt class="col-sm-4">Posted on the FDA site</dt>
+                    <dd class="col-sm-8">@Date(notice.PostedDate)</dd>
+                    <dt class="col-sm-4">Terminated</dt>
+                    <dd class="col-sm-8">@(notice.TerminationDate == null ? "Not terminated (recall is ongoing)" : Date(notice.TerminationDate))</dd>
+                    <dt class="col-sm-4">Reason for recall</dt>
+                    <dd class="col-sm-8 pre-line">@notice.RecallReason</dd>
+                    <dt class="col-sm-4">Product description</dt>
+                    <dd class="col-sm-8 pre-line mb-0">@notice.ProductDescription</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header">Risk reviews</div>
+            <div class="card-body">
+                @if (Model.InReviews.Count > 0)
+                {
+                    <p class="mb-1 small">Already part of:</p>
+                    <ul class="small">
+                        @foreach (var review in Model.InReviews)
+                        {
+                            <li><a asp-controller="Reviews" asp-action="Details" asp-route-id="@review.Id">@review.Title</a></li>
+                        }
+                    </ul>
+                }
+                @if (Model.AvailableReviews.Count > 0)
+                {
+                    <form method="post" asp-controller="Reviews" asp-action="AddNotices">
+                        <input type="hidden" name="NoticeIds" value="@notice.Id" />
+                        <input type="hidden" name="ReturnUrl" value="@returnUrl" />
+                        <label for="reviewId" class="form-label">Add to review</label>
+                        <select id="reviewId" name="ReviewId" class="form-select mb-2" required>
+                            <option value="">Choose a review...</option>
+                            @foreach (var review in Model.AvailableReviews)
+                            {
+                                <option value="@review.Id">@review.Title</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-primary w-100">Add to review</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="small text-muted mb-2">
+                        @(Model.InReviews.Count > 0 ? "This notice is in all of your reviews." : "You have no reviews yet.")
+                    </p>
+                }
+                <a class="btn btn-outline-primary btn-sm mt-2" asp-controller="Reviews" asp-action="Create">Create a new review</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section aria-labelledby="related-heading" class="mb-4">
+    <h2 id="related-heading" class="h5">Related notices</h2>
+    @if (Model.Related.Count == 0)
+    {
+        <p class="text-muted">No related notices were found.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm align-middle">
+                <caption class="visually-hidden">Notices related to @notice.RecallNumber</caption>
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Notice</th>
+                        <th scope="col">Class</th>
+                        <th scope="col">Why related</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var related in Model.Related)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Notices" asp-action="Details" asp-route-id="@related.Item.Id">
+                                    @(string.IsNullOrWhiteSpace(related.Item.TradeName) ? related.Item.RecallNumber : related.Item.TradeName)
+                                </a>
+                                <div class="small text-muted">@related.Item.RecallNumber &middot; @related.Item.FirmName</div>
+                            </td>
+                            <td><partial name="~/Views/Search/_ClassBadge.cshtml" model="related.Item.RecallClass" /></td>
+                            <td class="small">
+                                @if (related.SameProductCode)
+                                {
+                                    <span>Same product code (@related.Item.ProductCode). </span>
+                                }
+                                @if (related.SharedTerms.Count > 0)
+                                {
+                                    <span>Shared terms: @string.Join(", ", related.SharedTerms)</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
