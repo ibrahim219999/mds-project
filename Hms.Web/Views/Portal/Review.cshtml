@@ -1,0 +1,110 @@
+@model PortalReviewViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+<link rel="stylesheet" href="~/css/collab.css" asp-append-version="true" />
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Shared with me</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-1">@Model.Title</h1>
+<p class="text-muted">
+    Device: @Model.Device &middot; Shared by @Model.SharedByName on @CollabFormat.Utc(Model.SharedAt)
+    &middot; <span class="badge bg-light text-dark border">Read only</span>
+</p>
+<partial name="~/Views/Account/_Flash.cshtml" />
+
+@if (!string.IsNullOrWhiteSpace(Model.Description))
+{
+    <p>@Model.Description</p>
+}
+
+<section class="card mb-4" aria-labelledby="findings-heading">
+    <div class="card-header" id="findings-heading">Findings</div>
+    <div class="card-body comment-text">@(string.IsNullOrWhiteSpace(Model.Findings) ? "No findings have been written yet." : Model.Findings)</div>
+</section>
+
+<h2 class="h5">Recall notices (@Model.Notices.Count)</h2>
+@if (Model.Notices.Count == 0)
+{
+    <p class="text-muted">No notices have been selected for this review.</p>
+}
+@foreach (var notice in Model.Notices)
+{
+    <div class="card mb-3">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span><strong>@notice.RecallNumber</strong> &middot; @notice.TradeName</span>
+            <span>
+                <span class="badge bg-dark">@CollabFormat.ClassText(notice.RecallClass)</span>
+                <span class="badge @CollabFormat.RelevanceBadge(notice.Relevance)">Relevance: @CollabFormat.RelevanceText(notice.Relevance)</span>
+            </span>
+        </div>
+        <div class="card-body">
+            <dl class="row mb-2">
+                <dt class="col-sm-3">Product</dt>
+                <dd class="col-sm-9">@notice.ProductDescription</dd>
+                <dt class="col-sm-3">Product code</dt>
+                <dd class="col-sm-9">@notice.ProductCode &ndash; @notice.ProductCodeName</dd>
+                <dt class="col-sm-3">Firm</dt>
+                <dd class="col-sm-9">@notice.FirmName</dd>
+                <dt class="col-sm-3">Reason for recall</dt>
+                <dd class="col-sm-9">@notice.RecallReason</dd>
+                <dt class="col-sm-3">Dates</dt>
+                <dd class="col-sm-9">
+                    Classified @CollabFormat.Date(notice.ClassificationDate) &middot;
+                    Posted @CollabFormat.Date(notice.PostedDate) &middot;
+                    @(notice.TerminationDate.HasValue ? "Terminated " + CollabFormat.Date(notice.TerminationDate) : "Ongoing")
+                </dd>
+            </dl>
+            @if (!string.IsNullOrWhiteSpace(notice.EmployeeComment))
+            {
+                <div class="comment comment-employee">
+                    <div class="small text-muted mb-1">ANDtr comment</div>
+                    <div class="comment-text">@notice.EmployeeComment</div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<section id="comments" class="mt-4" aria-labelledby="comments-heading">
+    <h2 class="h5" id="comments-heading">Comments (@Model.Comments.Count)</h2>
+    <partial name="~/Views/Portal/_CommentThread.cshtml" model="Model.Comments" />
+
+    <div class="card mt-3">
+        <div class="card-header">Add a comment</div>
+        <div class="card-body">
+            <form asp-action="AddComment" asp-route-id="@Model.ReviewId" method="post" data-collab-form>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                <div class="mb-3">
+                    <label asp-for="NewComment.NoticeId" class="form-label">About</label>
+                    <select asp-for="NewComment.NoticeId" class="form-select">
+                        <option value="">The whole review</option>
+                        @foreach (var option in Model.NoticeOptions)
+                        {
+                            <option value="@option.Id">@option.Label</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="NewComment.Text" class="form-label">Your comment</label>
+                    <textarea asp-for="NewComment.Text" class="form-control" rows="4" maxlength="2000" data-char-counter="#comment-counter"></textarea>
+                    <div class="d-flex justify-content-between">
+                        <span asp-validation-for="NewComment.Text" class="text-danger"></span>
+                        <span class="form-text" id="comment-counter">0 / 2000</span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Post comment</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/collab.js" asp-append-version="true"></script>
+}

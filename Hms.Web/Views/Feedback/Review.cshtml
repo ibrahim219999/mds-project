@@ -1,0 +1,98 @@
+@model FeedbackReviewViewModel
+@{
+    ViewData["Title"] = "Feedback: " + Model.Title;
+}
+<link rel="stylesheet" href="~/css/collab.css" asp-append-version="true" />
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Customer feedback</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+    <div>
+        <h1 class="h3 mb-1">Feedback on &ldquo;@Model.Title&rdquo;</h1>
+        <div class="text-muted">
+            Status: <span class="badge bg-secondary">@Model.Status</span> &middot;
+            Shared with: @(Model.SharedWith.Count == 0 ? "nobody" : string.Join(", ", Model.SharedWith))
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary btn-sm" href="/Share/Manage/@Model.ReviewId">Manage sharing</a>
+        <a class="btn btn-outline-secondary btn-sm" href="/Report/Review/@Model.ReviewId">Report</a>
+    </div>
+</div>
+<partial name="~/Views/Account/_Flash.cshtml" />
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0">
+        Comments (@Model.Comments.Count)
+        @if (Model.UnreadCount > 0)
+        {
+            <span class="badge bg-danger">@Model.UnreadCount unread</span>
+        }
+    </h2>
+    @if (Model.UnreadCount > 0)
+    {
+        <form asp-action="MarkRead" asp-route-reviewId="@Model.ReviewId" method="post" data-collab-form>
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Mark all as read</button>
+        </form>
+    }
+</div>
+
+<partial name="~/Views/Portal/_CommentThread.cshtml" model="Model.Comments" />
+
+@if (Model.Comments.Any(c => !c.IsRead && c.AuthorRole == Roles.Customer))
+{
+    <details class="mb-3">
+        <summary>Mark single comments as read</summary>
+        <ul class="list-unstyled mt-2">
+            @foreach (var comment in Model.Comments.Where(c => !c.IsRead && c.AuthorRole == Roles.Customer))
+            {
+                <li class="mb-1">
+                    <form asp-action="MarkRead" asp-route-reviewId="@Model.ReviewId" method="post" class="d-inline" data-collab-form>
+                        <input type="hidden" name="commentId" value="@comment.Id" />
+                        <button type="submit" class="btn btn-link btn-sm p-0">Mark read</button>
+                    </form>
+                    <span class="small text-muted">comment by @comment.AuthorName, @CollabFormat.Utc(comment.CreatedAt)</span>
+                </li>
+            }
+        </ul>
+    </details>
+}
+
+<div class="card mt-3">
+    <div class="card-header">Reply</div>
+    <div class="card-body">
+        <p class="small text-muted">Replies are visible to every customer this review is currently shared with.</p>
+        <form asp-action="Reply" asp-route-reviewId="@Model.ReviewId" method="post" data-collab-form>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Reply.NoticeId" class="form-label">About</label>
+                <select asp-for="Reply.NoticeId" class="form-select">
+                    <option value="">The whole review</option>
+                    @foreach (var option in Model.NoticeOptions)
+                    {
+                        <option value="@option.Id">@option.Label</option>
+                    }
+                </select>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Reply.Text" class="form-label">Your reply</label>
+                <textarea asp-for="Reply.Text" class="form-control" rows="4" maxlength="2000" data-char-counter="#reply-counter"></textarea>
+                <div class="d-flex justify-content-between">
+                    <span asp-validation-for="Reply.Text" class="text-danger"></span>
+                    <span class="form-text" id="reply-counter">0 / 2000</span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Send reply</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/collab.js" asp-append-version="true"></script>
+}

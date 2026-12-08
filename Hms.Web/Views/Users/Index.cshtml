@@ -1,0 +1,53 @@
+@model IReadOnlyList<CustomerListItem>
+@{
+    ViewData["Title"] = "Customer accounts";
+}
+<link rel="stylesheet" href="~/css/collab.css" asp-append-version="true" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Customer accounts</h1>
+    <a asp-action="Create" class="btn btn-primary">Add a customer</a>
+</div>
+<partial name="~/Views/Account/_Flash.cshtml" />
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">There are no customer accounts yet. Customers can register themselves, or you can add one.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Organisation</th>
+                    <th>Email</th>
+                    <th class="text-center">Active shares</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var customer in Model)
+                {
+                    <tr>
+                        <td>@customer.DisplayName</td>
+                        <td>@customer.Organisation</td>
+                        <td>@customer.Email</td>
+                        <td class="text-center">@customer.ActiveShares</td>
+                        <td>
+                            @if (customer.IsLockedOut)
+                            {
+                                <span class="badge bg-warning text-dark">Locked out</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

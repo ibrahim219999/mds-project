@@ -1,0 +1,35 @@
+@model IReadOnlyList<CommentItem>
+@* Comment thread shared by the customer portal and the employee feedback page. Text is HTML-encoded by Razor. *@
+@if (Model.Count == 0)
+{
+    <p class="text-muted">No comments yet.</p>
+}
+else
+{
+    foreach (var comment in Model)
+    {
+        var isEmployee = comment.AuthorRole == Roles.Employee;
+        <div class="comment @(isEmployee ? "comment-employee" : "comment-customer") @(!comment.IsRead && !isEmployee ? "comment-unread" : "")" id="comment-@comment.Id">
+            <div class="d-flex flex-wrap justify-content-between small text-muted mb-1">
+                <span>
+                    <strong class="text-body">@comment.AuthorName</strong>
+                    <span class="badge @(isEmployee ? "bg-primary" : "bg-secondary")">@comment.AuthorRole</span>
+                    @if (comment.IsMine)
+                    {
+                        <span>(you)</span>
+                    }
+                    @if (!string.IsNullOrEmpty(comment.Organisation))
+                    {
+                        <span>&middot; @comment.Organisation</span>
+                    }
+                </span>
+                <span>@CollabFormat.Utc(comment.CreatedAt)</span>
+            </div>
+            @if (comment.NoticeLabel != null)
+            {
+                <div class="small mb-1">About notice: <span class="fw-semibold">@comment.NoticeLabel</span></div>
+            }
+            <div class="comment-text">@comment.Text</div>
+        </div>
+    }
+}

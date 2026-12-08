@@ -1,0 +1,9 @@
+@* Shows the one-off success / error message left in TempData by the previous request. *@
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
