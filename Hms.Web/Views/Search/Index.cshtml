@@ -1,0 +1,120 @@
+@model SearchPageViewModel
+@{
+    ViewData["Title"] = "Search notices";
+    ViewData["Controller"] = "Search";
+    var criteria = Model.Criteria;
+    var sortLabels = new Dictionary<SearchSort, string>
+    {
+        [SearchSort.Relevance] = "Best match (newest first without smart search)",
+        [SearchSort.Newest] = "Date posted, newest first",
+        [SearchSort.Oldest] = "Date posted, oldest first",
+        [SearchSort.MostSerious] = "Class, most serious first",
+        [SearchSort.Firm] = "Firm, A to Z"
+    };
+}
+<partial name="_Assets" />
+<h1 class="h3 mb-3">Search recall notices</h1>
+<partial name="_Alerts" />
+
+<form method="get" asp-controller="Search" asp-action="Index" role="search" class="card card-body mb-3">
+    <div asp-validation-summary="All" class="text-danger mb-2" role="alert"></div>
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md">
+            <label for="q" class="form-label">Keywords</label>
+            <input id="q" name="q" type="search" class="form-control" maxlength="@SearchCriteria.MaxQueryLength"
+                   value="@criteria.Q" placeholder="e.g. tracheal tube, Stryker, seal failure" />
+            <div class="form-text">All words must match: trade name, description, firm, reason, product code name or recall number.</div>
+        </div>
+        <div class="col-12 col-md-auto">
+            <div class="form-check mb-1">
+                <input id="smart" name="smart" type="checkbox" value="true" class="form-check-input" checked="@criteria.Smart" />
+                <label for="smart" class="form-check-label">Smart search</label>
+            </div>
+            <div class="form-text">Synonyms, typos, ranking</div>
+        </div>
+        <div class="col-12 col-md-auto">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a class="btn btn-outline-secondary" asp-controller="Search" asp-action="Index">Clear</a>
+        </div>
+    </div>
+
+    <details class="mt-3" open="@(criteria.HasAnyCriteria || criteria.Sort != SearchSort.Relevance)">
+        <summary class="fw-semibold">Filters and sorting</summary>
+        <div class="row g-2 mt-1">
+            <div class="col-6 col-md-3">
+                <label for="recallClass" class="form-label">Recall class</label>
+                <select id="recallClass" name="recallClass" class="form-select">
+                    <option value="">Any class</option>
+                    @foreach (var recallClass in Enum.GetValues<RecallClass>())
+                    {
+                        <option value="@((int)recallClass)" selected="@(criteria.RecallClass == recallClass)">@RecallClassInfo.Label(recallClass) (@RecallClassInfo.Severity(recallClass).ToLowerInvariant())</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="productCode" class="form-label">Product code</label>
+                <select id="productCode" name="productCode" class="form-select">
+                    <option value="">Any product code</option>
+                    @foreach (var code in Model.ProductCodes)
+                    {
+                        <option value="@code.Code" selected="@string.Equals(criteria.ProductCode, code.Code, StringComparison.OrdinalIgnoreCase)">@code.Code - @code.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 col-md-3">
+                <label for="firm" class="form-label">Firm contains</label>
+                <input id="firm" name="firm" type="text" class="form-control" maxlength="300" value="@criteria.Firm" />
+            </div>
+            <div class="col-12 col-md-3">
+                <label for="status" class="form-label">Recall status</label>
+                <select id="status" name="status" class="form-select">
+                    <option value="Any">Ongoing or terminated</option>
+                    <option value="Ongoing" selected="@(criteria.Status == StatusFilter.Ongoing)">Ongoing only</option>
+                    <option value="Terminated" selected="@(criteria.Status == StatusFilter.Terminated)">Terminated only</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="postedFrom" class="form-label">Posted from</label>
+                <input id="postedFrom" name="postedFrom" type="date" class="form-control" value="@criteria.PostedFrom?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="postedTo" class="form-label">Posted to</label>
+                <input id="postedTo" name="postedTo" type="date" class="form-control" value="@criteria.PostedTo?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-12 col-md-6">
+                <label for="sort" class="form-label">Sort by</label>
+                <select id="sort" name="sort" class="form-select">
+                    @foreach (var option in sortLabels)
+                    {
+                        <option value="@option.Key" selected="@(criteria.Sort == option.Key)">@option.Value</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </details>
+</form>
+
+@if (Model.Result != null)
+{
+    @if (criteria.HasAnyCriteria)
+    {
+        <form method="post" asp-controller="SavedSearch" asp-action="Save" class="row g-2 align-items-end mb-3">
+            @foreach (var pair in criteria.ToRouteValues())
+            {
+                <input type="hidden" name="Criteria.@pair.Key" value="@pair.Value" />
+            }
+            <div class="col-12 col-sm">
+                <label for="saveName" class="form-label mb-0 small">Save this search as</label>
+                <input id="saveName" name="Name" type="text" class="form-control form-control-sm" maxlength="100" required placeholder="e.g. Open class I airway recalls" />
+            </div>
+            <div class="col-12 col-sm-auto">
+                <button type="submit" class="btn btn-sm btn-outline-primary">Save search</button>
+                <a class="btn btn-sm btn-link" asp-controller="SavedSearch" asp-action="Index">My saved searches</a>
+            </div>
+        </form>
+    }
+    <partial name="_Results" model="Model" view-data="ViewData" />
+}
+@section Scripts {
+    <script src="~/js/research.js" asp-append-version="true"></script>
+}

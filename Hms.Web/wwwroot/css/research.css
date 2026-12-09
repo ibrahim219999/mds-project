@@ -1,0 +1,22 @@
+
+.pre-line {
+  white-space: pre-line;
+}
+
+.results-table .select-col {
+  width: 2.5rem;
+}
+
+.results-table .match-list {
+  font-size: 0.8rem;
+}
+
+.add-bar {
+  padding: 0.5rem;
+  background-color: var(--bs-light);
+  border-radius: 0.375rem;
+}
+
+details > summary {
+  cursor: pointer;
+}
