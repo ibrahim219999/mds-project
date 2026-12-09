@@ -1,0 +1,24 @@
+digraph ERD {
+  graph [rankdir=LR, fontname="Helvetica", labelloc=t, label="Entity relationship diagram (A = Member A tables, B = Member B tables)", fontsize=16, nodesep=0.5, ranksep=1.1];
+  node [shape=plain, fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=10, arrowhead=crow, arrowtail=none, dir=both, arrowtail=tee];
+
+  Notice [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#cfe8f3"><b>Notice (A)</b></td></tr><tr><td align="left">Id PK<br align="left"/>RecallNumber UNIQUE<br align="left"/>ProductCode, ProductCodeName<br align="left"/>RegulationNumber<br align="left"/>ProductDescription, TradeName<br align="left"/>RecallClass (I/II/III)<br align="left"/>ClassificationDate, PostedDate<br align="left"/>TerminationDate (null)<br align="left"/>FeiNumber, FirmName<br align="left"/>RecallReason<br align="left"/></td></tr></table>>];
+  RiskReview [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#cfe8f3"><b>RiskReview (A)</b></td></tr><tr><td align="left">Id PK<br align="left"/>Title, Description<br align="left"/>DeviceUnderReview<br align="left"/>Findings<br align="left"/>Status (Draft/Shared/Closed)<br align="left"/>CreatedById FK<br align="left"/>CreatedAt, UpdatedAt<br align="left"/></td></tr></table>>];
+  ReviewNotice [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#cfe8f3"><b>ReviewNotice (A)</b></td></tr><tr><td align="left">ReviewId PK, FK<br align="left"/>NoticeId PK, FK<br align="left"/>Relevance<br align="left"/>EmployeeComment<br align="left"/>AddedAt<br align="left"/></td></tr></table>>];
+  SavedSearch [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#cfe8f3"><b>SavedSearch (A)</b></td></tr><tr><td align="left">Id PK<br align="left"/>OwnerId FK<br align="left"/>Name, QueryJson<br align="left"/>CreatedAt<br align="left"/></td></tr></table>>];
+  ApplicationUser [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#d8f0e4"><b>ApplicationUser (B, Identity)</b></td></tr><tr><td align="left">Id PK<br align="left"/>DisplayName, Organisation<br align="left"/>Email, PasswordHash ...<br align="left"/>Role: Employee / Customer<br align="left"/></td></tr></table>>];
+  Share [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#d8f0e4"><b>Share (B)</b></td></tr><tr><td align="left">Id PK<br align="left"/>ReviewId FK<br align="left"/>CustomerId FK<br align="left"/>SharedById FK<br align="left"/>SharedAt, RevokedAt (null)<br align="left"/></td></tr></table>>];
+  Comment [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#d8f0e4"><b>Comment (B)</b></td></tr><tr><td align="left">Id PK<br align="left"/>ReviewId FK<br align="left"/>NoticeId FK (null)<br align="left"/>AuthorId FK, AuthorRole<br align="left"/>Text<br align="left"/>CreatedAt, IsRead<br align="left"/></td></tr></table>>];
+  AuditLog [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#d8f0e4"><b>AuditLog (B)</b></td></tr><tr><td align="left">Id PK<br align="left"/>UserId, ReviewId (no FK)<br align="left"/>Action, Details<br align="left"/>Timestamp<br align="left"/></td></tr></table>>];
+
+  ApplicationUser -> RiskReview [label="creates"];
+  ApplicationUser -> SavedSearch [label="owns"];
+  ApplicationUser -> Share [label="receives / grants"];
+  ApplicationUser -> Comment [label="writes"];
+  RiskReview -> ReviewNotice [label="contains"];
+  Notice -> ReviewNotice [label="appears in"];
+  RiskReview -> Share [label="shared via"];
+  RiskReview -> Comment [label="discussed in"];
+  Notice -> Comment [label="about (optional)", style=dashed];
+}
