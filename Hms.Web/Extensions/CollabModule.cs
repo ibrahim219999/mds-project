@@ -9,10 +9,6 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Hms.Web.Extensions;
 
-/// <summary>
-/// MEMBER B's registration point (Access and Collaboration): Identity, authorisation policies, sharing,
-/// comments and report services. Only Member B edits this file after the Day-0 baseline.
-/// </summary>
 public static class CollabModule
 {
     public static IServiceCollection AddCollabModule(this IServiceCollection services, IConfiguration config)
@@ -43,7 +39,6 @@ public static class CollabModule
             options.AddPolicy(Policies.CustomerOnly, p => p.RequireRole(Roles.Customer));
         });
 
-        // DevAuth replaces cookie login while Auth:UseDevAuth is true (Phase 1). Set it to false to use real login.
         if (config.GetValue<bool>("Auth:UseDevAuth"))
         {
             services.AddAuthentication(options =>

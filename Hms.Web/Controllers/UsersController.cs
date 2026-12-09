@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Hms.Web.Controllers;
 
-/// <summary>Employee-only customer account management and the audit log.</summary>
 [Authorize(Policy = Policies.EmployeeOnly)]
 public class UsersController : Controller
 {

@@ -10,7 +10,6 @@ public class CollabSeederTests : IDisposable
 
     public void Dispose() => _f.Dispose();
 
-    // The seeder uses the demo ids, which the fixture shares.
     private Task RunAsync() => new CollabSeeder().SeedAsync(_f.Context, null!);
 
     [Fact]

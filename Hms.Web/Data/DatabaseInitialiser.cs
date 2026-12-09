@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Hms.Web.Data;
 
-/// <summary>Applies migrations then runs every registered seeder in order. Called once at startup.</summary>
 public static class DatabaseInitialiser
 {
     public static async Task InitialiseAsync(this IServiceProvider rootServices)

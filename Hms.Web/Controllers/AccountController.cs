@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Hms.Web.Controllers;
 
-/// <summary>Login, logout, customer self-registration and the access denied page.</summary>
 public class AccountController : Controller
 {
     private readonly SignInManager<ApplicationUser> _signIn;

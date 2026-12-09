@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Hms.Web.Controllers;
 
-/// <summary>Printable HTML report and PDF download of one of the employee's reviews.</summary>
 [Authorize(Policy = Policies.EmployeeOnly)]
 public class ReportController : Controller
 {

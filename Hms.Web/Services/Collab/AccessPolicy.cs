@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Hms.Web.Services.Collab;
 
-/// <summary>Database-backed implementation of the access rules.</summary>
 public class AccessPolicy : IAccessPolicy
 {
     private readonly AppDbContext _db;

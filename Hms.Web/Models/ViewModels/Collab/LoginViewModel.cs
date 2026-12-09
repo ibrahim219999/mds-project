@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Hms.Web.Models.ViewModels.Collab;
 
-/// <summary>Input for the login form.</summary>
 public class LoginViewModel
 {
     [Required(ErrorMessage = "Enter your email address.")]

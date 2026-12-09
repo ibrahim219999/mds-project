@@ -5,7 +5,6 @@ using QuestPDF.Infrastructure;
 
 namespace Hms.Web.Services.Collab;
 
-/// <summary>QuestPDF implementation of the report PDF. Declares the free Community licence once, before the first document.</summary>
 public class ReportPdfRenderer : IReportPdfRenderer
 {
     static ReportPdfRenderer() => QuestPDF.Settings.License = LicenseType.Community;

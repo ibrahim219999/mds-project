@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Hms.Web.Data.Seed;
 
-/// <summary>Shared seeder: creates the two roles and three demo accounts used by both members and by DevAuth.</summary>
 public class IdentitySeeder : IDataSeeder
 {
     public int Order => 0;

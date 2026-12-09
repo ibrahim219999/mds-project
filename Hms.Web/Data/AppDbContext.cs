@@ -4,10 +4,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Hms.Web.Data;
 
-/// <summary>
-/// Single database context for the whole application. Entity mapping lives in Data/Configurations,
-/// one class per entity, so the two team members never edit the same file.
-/// </summary>
 public class AppDbContext : IdentityDbContext<ApplicationUser>
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)

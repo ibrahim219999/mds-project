@@ -9,7 +9,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Hms.Tests.Collab;
 
-/// <summary>A clock tests can set, so timestamps and ordering are predictable.</summary>
 public sealed class FixedTimeProvider : TimeProvider
 {
     private DateTimeOffset _now;
@@ -21,10 +20,6 @@ public sealed class FixedTimeProvider : TimeProvider
     public void Advance(TimeSpan by) => _now += by;
 }
 
-/// <summary>
-/// One in-memory database seeded with two employees, two customers and the Collab services wired up with a fixed
-/// clock. Each test creates its own fixture, so tests never share state.
-/// </summary>
 public sealed class CollabFixture : IDisposable
 {
     public const string Employee = "emp-0001";
@@ -59,7 +54,6 @@ public sealed class CollabFixture : IDisposable
     public FeedbackService Feedback { get; }
     public ReportService Reports { get; }
 
-    /// <summary>Creates a review owned by <paramref name="ownerId"/> with the given number of notices attached.</summary>
     public RiskReview AddReview(string title = "Review", string ownerId = Employee, ReviewStatus status = ReviewStatus.Draft, int notices = 0)
     {
         var review = new RiskReview { Title = title, DeviceUnderReview = "Pump", Findings = "Findings text", Status = status, CreatedById = ownerId };

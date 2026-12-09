@@ -1,6 +1,5 @@
 namespace Hms.Web.Models;
 
-/// <summary>Record of a security-relevant action (share, revoke, view, comment). Deliberately has no foreign keys so it survives deletions.</summary>
 public class AuditLog
 {
     public int Id { get; set; }

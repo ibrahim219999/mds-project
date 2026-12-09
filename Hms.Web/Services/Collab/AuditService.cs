@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Hms.Web.Services.Collab;
 
-/// <summary>Audit trail implementation. The log has no foreign keys, so names are resolved when it is read.</summary>
 public class AuditService : IAuditService
 {
     private const int MaxDetailsLength = 1000;

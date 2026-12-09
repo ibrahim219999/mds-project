@@ -1,9 +1,7 @@
 namespace Hms.Web.Models.ViewModels.Collab;
 
-/// <summary>One row of the employee's feedback overview (a review with shares or comments).</summary>
 public record FeedbackIndexItem(int ReviewId, string Title, string Status, int ActiveShares, int CommentCount, int UnreadCount, DateTime? LastActivity);
 
-/// <summary>The employee's feedback page for one review: the whole thread plus the reply form.</summary>
 public class FeedbackReviewViewModel
 {
     public int ReviewId { get; set; }

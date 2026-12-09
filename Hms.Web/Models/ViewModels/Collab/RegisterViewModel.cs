@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Hms.Web.Models.ViewModels.Collab;
 
-/// <summary>Input for customer self-registration and for an employee creating a customer account.</summary>
 public class RegisterViewModel
 {
     [Required(ErrorMessage = "Enter your name.")]

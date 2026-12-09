@@ -1,6 +1,5 @@
 namespace Hms.Web.Services.Collab;
 
-/// <summary>Adds basic browser-hardening headers to every response without touching Program.cs.</summary>
 public class SecurityHeadersStartupFilter : IStartupFilter
 {
     public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>

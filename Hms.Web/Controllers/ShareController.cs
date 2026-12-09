@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Hms.Web.Controllers;
 
-/// <summary>Lets an employee share their review with customers and withdraw access again.</summary>
 [Authorize(Policy = Policies.EmployeeOnly)]
 public class ShareController : Controller
 {

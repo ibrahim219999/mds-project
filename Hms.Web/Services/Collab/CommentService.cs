@@ -6,10 +6,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Hms.Web.Services.Collab;
 
-/// <summary>
-/// Comment rules: text is trimmed and must be 1-2000 characters, a notice must belong to the review, and the
-/// author role is decided here (never taken from the request).
-/// </summary>
 public class CommentService : ICommentService
 {
     private readonly AppDbContext _db;
@@ -67,7 +63,6 @@ public class CommentService : ICommentService
         return await unread.ExecuteUpdateAsync(setters => setters.SetProperty(c => c.IsRead, true));
     }
 
-    // Shared by customers and employees once access has been checked.
     private async Task<CommentResult> AddAsync(int reviewId, string authorId, string role, int? noticeId, string? text, string action, bool isRead)
     {
         var trimmed = (text ?? string.Empty).Trim();

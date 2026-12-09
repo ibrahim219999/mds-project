@@ -5,10 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Hms.Web.Services.Collab;
 
-/// <summary>
-/// Builds the customer portal pages. A customer sees the employee's comments and their own comments, never
-/// another customer's comments on the same review.
-/// </summary>
 public class PortalService : IPortalService
 {
     private readonly AppDbContext _db;

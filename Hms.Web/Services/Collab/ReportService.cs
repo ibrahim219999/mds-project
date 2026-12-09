@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Hms.Web.Services.Collab;
 
-/// <summary>Collects the data of one review for the report: totals per relevance, notices and who it was shared with.</summary>
 public class ReportService : IReportService
 {
     private readonly AppDbContext _db;

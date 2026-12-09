@@ -5,10 +5,6 @@ using Microsoft.Extensions.Options;
 
 namespace Hms.Web.Services.Collab;
 
-/// <summary>
-/// DevAuth handler that redirects instead of returning bare 401/403 responses, so wrong-role access shows the
-/// same "access denied" page in development as it does with real cookie login.
-/// </summary>
 public class CollabDevAuthHandler : DevAuthHandler
 {
     public CollabDevAuthHandler(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder)

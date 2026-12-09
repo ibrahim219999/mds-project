@@ -1,5 +1,3 @@
-// Behaviour for the Access and Collaboration pages: confirm prompts, double-submit protection,
-// the comment character counter and the print button.
 (function () {
     'use strict';
 
@@ -18,7 +16,6 @@
 
             form.dataset.submitted = 'true';
 
-            // Other handlers (client-side validation) may cancel the submit; only lock the form if it goes ahead.
             setTimeout(function () {
                 if (event.defaultPrevented) {
                     form.dataset.submitted = 'false';
