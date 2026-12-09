@@ -2,10 +2,8 @@ namespace Hms.Web.Auth;
 
 public record DemoUser(string Key, string Id, string Email, string DisplayName, string Organisation, string Role);
 
-/// <summary>Fixed demo accounts (stable IDs) so both branches can seed and test against the same people.</summary>
 public static class DemoUsers
 {
-    /// <summary>Development-only password shared by all demo accounts.</summary>
     public const string Password = "Passw0rd!";
 
     public static readonly DemoUser Employee = new("employee", "emp-0001", "employee@andtr.test", "Erin Employee", "ANDtr", Roles.Employee);

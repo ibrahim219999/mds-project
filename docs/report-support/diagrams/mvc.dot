@@ -1,0 +1,20 @@
+digraph MVC {
+  graph [rankdir=LR, fontname="Helvetica", labelloc=t, label="MVC structure (blue = Member A, green = Member B)", fontsize=16, nodesep=0.3, ranksep=0.9, compound=true];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11];
+  subgraph cluster_v { label="Views (Razor)"; style=dashed;
+    VA [label="Notices / Search /\nReviews / SavedSearch\nviews", fillcolor="#cfe8f3"];
+    VB [label="Account / Users / Share /\nPortal / Feedback / Report\nviews", fillcolor="#d8f0e4"]; }
+  subgraph cluster_c { label="Controllers"; style=dashed;
+    CA [label="NoticesController\nSearchController\nReviewsController\nSavedSearchController", fillcolor="#cfe8f3"];
+    CB [label="AccountController\nUsersController\nShareController\nPortalController\nFeedbackController\nReportController", fillcolor="#d8f0e4"]; }
+  subgraph cluster_s { label="Services (business rules)"; style=dashed;
+    SA [label="SearchService, SmartSearchService\nNoticeService, ReviewService\nSavedSearchService\nNoticeImporter + ExcelNoticeSource", fillcolor="#cfe8f3"];
+    SB [label="AccessPolicy, ShareService\nCommentService, PortalService\nFeedbackService, ReportService\nReportPdfRenderer\nUserAdminService, AuditService", fillcolor="#d8f0e4"]; }
+  subgraph cluster_m { label="Models"; style=dashed;
+    DB [label="AppDbContext\n(EF Core + SQLite)", shape=cylinder, fillcolor="#eeeeee"];
+    EN [label="Notice, RiskReview, ReviewNotice,\nSavedSearch, Share, Comment,\nAuditLog, ApplicationUser", fillcolor="#eeeeee"]; }
+  VA -> CA -> SA -> DB;
+  VB -> CB -> SB -> DB;
+  DB -> EN [arrowhead=none];
+  CA -> CB [style=dotted, label="plain links only:\n/Share /Feedback /Report", fontsize=9];
+}

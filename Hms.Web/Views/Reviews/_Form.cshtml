@@ -1,0 +1,17 @@
+@model ReviewInput
+<div asp-validation-summary="All" class="text-danger mb-2" role="alert"></div>
+<div class="mb-3">
+    <label asp-for="Title" class="form-label"></label>
+    <input asp-for="Title" class="form-control" maxlength="200" required />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DeviceUnderReview" class="form-label"></label>
+    <input asp-for="DeviceUnderReview" class="form-control" maxlength="200" placeholder="e.g. Shiley tracheostomy tube" />
+    <span asp-validation-for="DeviceUnderReview" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="4" maxlength="4000"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>

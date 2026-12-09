@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Hms.Web.Controllers;
 
-/// <summary>The employee's view of customer comments: unread counts, replies and mark as read.</summary>
 [Authorize(Policy = Policies.EmployeeOnly)]
 public class FeedbackController : Controller
 {
@@ -69,7 +68,6 @@ public class FeedbackController : Controller
         return RedirectToAction(nameof(Review), new { reviewId });
     }
 
-    // Re-renders the feedback page with the validation messages and what the employee typed.
     private async Task<IActionResult> ShowReviewWithErrorsAsync(int reviewId, string employeeId, CommentInputModel input)
     {
         var model = await _feedback.GetReviewAsync(reviewId, employeeId);

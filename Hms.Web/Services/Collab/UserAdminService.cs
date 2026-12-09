@@ -7,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Hms.Web.Services.Collab;
 
-/// <summary>Creates customer accounts through Identity (so passwords are hashed and rules enforced) and lists them.</summary>
 public class UserAdminService : IUserAdminService
 {
     private readonly UserManager<ApplicationUser> _users;
@@ -73,7 +72,6 @@ public class UserAdminService : IUserAdminService
             .ToList();
     }
 
-    // Duplicate-email errors are reworded so they do not echo Identity internals.
     private static AccountResult Failure(IdentityResult result)
     {
         var errors = result.Errors

@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Hms.Tests.Baseline;
 
-/// <summary>Smoke tests for the shared Day-0 schema (owned jointly).</summary>
 public class SchemaTests
 {
     [Fact]

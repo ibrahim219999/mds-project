@@ -2,7 +2,6 @@ using Hms.Web.Models.Enums;
 
 namespace Hms.Web.Models.ViewModels.Collab;
 
-/// <summary>Data for the printable report and the PDF of one risk review.</summary>
 public class ReportViewModel
 {
     public int ReviewId { get; set; }
@@ -22,7 +21,6 @@ public class ReportViewModel
     public IReadOnlyList<ReportNoticeRow> Notices { get; set; } = Array.Empty<ReportNoticeRow>();
 }
 
-/// <summary>One notice line in the report.</summary>
 public record ReportNoticeRow(
     string RecallNumber,
     string TradeName,

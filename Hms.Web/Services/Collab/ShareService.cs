@@ -6,14 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Hms.Web.Services.Collab;
 
-/// <summary>
-/// Sharing rules. Re-sharing an active share does nothing; re-sharing after a revoke adds a new Share row so
-/// the history of grants stays intact. The first active share moves a Draft review to Shared, and revoking the
-/// last active share moves a Shared review back to Draft. A Closed review is never changed.
-/// </summary>
 public class ShareService : IShareService
 {
-    // Serialises check-then-insert so a double click cannot create two active shares in this process.
     private static readonly SemaphoreSlim Gate = new(1, 1);
 
     private readonly AppDbContext _db;

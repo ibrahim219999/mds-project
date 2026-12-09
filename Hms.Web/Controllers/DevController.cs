@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Hms.Web.Controllers;
 
-/// <summary>Development helper: switch which demo user DevAuth signs you in as. 404 when DevAuth is off.</summary>
 public class DevController : Controller
 {
     private readonly IConfiguration _config;

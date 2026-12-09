@@ -2,10 +2,8 @@ using Hms.Web.Models.Enums;
 
 namespace Hms.Web.Models.ViewModels.Collab;
 
-/// <summary>One row of the customer's "shared with me" list.</summary>
 public record PortalIndexItem(int ReviewId, string Title, string Device, DateTime SharedAt, string SharedByName, int CommentCount);
 
-/// <summary>The read-only review page a customer sees.</summary>
 public class PortalReviewViewModel
 {
     public int ReviewId { get; set; }
@@ -21,7 +19,6 @@ public class PortalReviewViewModel
     public CommentInputModel NewComment { get; set; } = new();
 }
 
-/// <summary>A notice with the employee's rating and comment, as shown to a customer.</summary>
 public record PortalNoticeItem(
     int NoticeId,
     string RecallNumber,

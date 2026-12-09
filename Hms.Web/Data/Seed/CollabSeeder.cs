@@ -5,11 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Hms.Web.Data.Seed;
 
-/// <summary>
-/// Member B's demo data (order 20). When the Notices table is empty it first inserts six fictional DEMO- notices,
-/// otherwise it reuses the notices that are already imported. It then creates one shared demo review (shared with
-/// customer1, with comments from both sides) and one private draft review, each only if its title is missing.
-/// </summary>
 public class CollabSeeder : IDataSeeder
 {
     public const string SharedReviewTitle = "Demo: infusion pump shared review";

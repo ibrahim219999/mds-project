@@ -2,12 +2,10 @@ using Hms.Web.Models.Enums;
 
 namespace Hms.Web.Models;
 
-/// <summary>One FDA medical device recall notice imported from the provided dataset.</summary>
 public class Notice
 {
     public int Id { get; set; }
 
-    /// <summary>FDA recall number, e.g. Z-0361-2016. Unique.</summary>
     public string RecallNumber { get; set; } = string.Empty;
 
     public string ProductCode { get; set; } = string.Empty;

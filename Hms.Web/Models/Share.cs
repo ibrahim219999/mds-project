@@ -1,6 +1,5 @@
 namespace Hms.Web.Models;
 
-/// <summary>Grants one customer access to one review. A non-null RevokedAt means access was withdrawn.</summary>
 public class Share
 {
     public int Id { get; set; }

@@ -1,23 +1,140 @@
+@model Hms.Web.Models.ViewModels.Home.HomeViewModel
 @{
     ViewData["Title"] = "Home";
+    var isEmployee = User.IsEmployee();
+    var isCustomer = User.IsCustomer();
+    var name = User.FindFirst("DisplayName")?.Value ?? User.Identity?.Name;
 }
-<div class="py-4">
-    <h1 class="display-6">Medical Device Safety and Recall Notice Platform</h1>
-    <p class="lead">Search recall notices, build risk reviews, and share findings with customers.</p>
 
-    @if (User.IsEmployee())
+<section class="hero mb-4" aria-labelledby="hero-title">
+    @if (isEmployee)
     {
-        <div class="d-flex gap-2">
-            <a class="btn btn-primary" href="/Search">Search notices</a>
-            <a class="btn btn-outline-primary" href="/Reviews">My risk reviews</a>
+        <span class="eyebrow">Risk review workspace</span>
+        <h1 id="hero-title">Find the recalls that matter to your device.</h1>
+        <p class="lead">Search the FDA recall dataset, collect the relevant notices into a review, add your findings and share them with customers.</p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a class="btn btn-light btn-lg" href="/Search">Search notices</a>
+            <a class="btn btn-outline-light btn-lg" href="/Reviews">My risk reviews</a>
         </div>
     }
-    else if (User.IsCustomer())
+    else if (isCustomer)
     {
-        <a class="btn btn-primary" href="/Portal">Findings shared with me</a>
+        <span class="eyebrow">Customer portal</span>
+        <h1 id="hero-title">Findings shared with you.</h1>
+        <p class="lead">Review the recall notices ANDtr has selected for you, read the findings and send your comments back.</p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a class="btn btn-light btn-lg" href="/Portal">Open shared findings</a>
+        </div>
     }
     else
     {
-        <a class="btn btn-primary" href="/Account/Login">Log in</a>
+        <span class="eyebrow">ANDtr medical device safety</span>
+        <h1 id="hero-title">Medical device recalls, reviewed and shared with confidence.</h1>
+        <p class="lead">A secure platform for ANDtr employees to analyse recall notices, record their findings and collaborate with customers.</p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a class="btn btn-light btn-lg" href="/Account/Login">Log in</a>
+            <a class="btn btn-outline-light btn-lg" href="/Account/Register">Customer registration</a>
+        </div>
     }
+</section>
+
+@if (isEmployee)
+{
+    <p class="text-muted mb-2">Welcome back, @name.</p>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <span class="stat-value">@Model.NoticeCount.ToString("N0")</span>
+                <span class="stat-label">Recall notices in the dataset</span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-danger">
+                <span class="stat-value">@Model.ClassICount.ToString("N0")</span>
+                <span class="stat-label">Class I (most serious)</span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-accent">
+                <span class="stat-value">@Model.OngoingCount.ToString("N0")</span>
+                <span class="stat-label">Recalls still ongoing</span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <span class="stat-value">@Model.MyReviewCount.ToString("N0")</span>
+                <span class="stat-label">My risk reviews</span>
+            </div>
+        </div>
+    </div>
+}
+
+@if (isEmployee || isCustomer)
+{
+    <h2 class="section-title">@(isEmployee ? "Recently updated reviews" : "Recently shared with you")</h2>
+    @if (Model.Reviews.Count == 0)
+    {
+        <div class="card mb-4">
+            <div class="card-body text-muted">
+                @if (isEmployee)
+                {
+                    <span>You have no reviews yet. <a href="/Reviews/Create">Create your first review</a> or <a href="/Search">search the notices</a>.</span>
+                }
+                else
+                {
+                    <span>Nothing has been shared with you yet. You will see it here as soon as ANDtr shares a review.</span>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="list-group recent-list mb-4">
+            @foreach (var review in Model.Reviews)
+            {
+                var url = isEmployee ? "/Reviews/Details/" + review.Id : "/Portal/Review/" + review.Id;
+                var badge = review.Status switch
+                {
+                    Hms.Web.Models.Enums.ReviewStatus.Shared => "bg-info text-dark",
+                    Hms.Web.Models.Enums.ReviewStatus.Closed => "bg-secondary",
+                    _ => "bg-light text-dark border"
+                };
+                <a class="list-group-item list-group-item-action" href="@url">
+                    <span>
+                        <span class="fw-semibold d-block">@review.Title</span>
+                        <small class="text-muted">@(string.IsNullOrWhiteSpace(review.Device) ? "No device named" : review.Device) &middot; @review.When.ToString("d MMM yyyy")</small>
+                    </span>
+                    @if (isEmployee)
+                    {
+                        <span class="badge @badge">@review.Status</span>
+                    }
+                </a>
+            }
+        </div>
+    }
+}
+
+<h2 class="section-title">How it works</h2>
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="step-card">
+            <span class="step-number">1</span>
+            <h3 class="h6">Search</h3>
+            <p class="mb-0 text-muted">Find recall notices by keyword, filter by class, firm or date, and use smart search to cope with synonyms and typos.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="step-card">
+            <span class="step-number">2</span>
+            <h3 class="h6">Review</h3>
+            <p class="mb-0 text-muted">Select the notices relevant to your device, rate their relevance, comment on each and write up your findings.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="step-card">
+            <span class="step-number">3</span>
+            <h3 class="h6">Share</h3>
+            <p class="mb-0 text-muted">Share a review with named customers. They see only what you share, and can comment back.</p>
+        </div>
+    </div>
 </div>

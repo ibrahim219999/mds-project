@@ -1,0 +1,10 @@
+@model ReviewStatus
+@{
+    var css = Model switch
+    {
+        ReviewStatus.Shared => "text-bg-success",
+        ReviewStatus.Closed => "text-bg-dark",
+        _ => "text-bg-secondary"
+    };
+}
+<span class="badge @css">@Model</span>

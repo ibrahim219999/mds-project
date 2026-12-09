@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Hms.Web.Services.Collab;
 
-/// <summary>Builds the employee-side feedback pages. Only reviews the employee created are ever returned.</summary>
 public class FeedbackService : IFeedbackService
 {
     private readonly AppDbContext _db;

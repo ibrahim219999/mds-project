@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Hms.Web.Controllers;
 
-/// <summary>The customer portal: the reviews shared with the signed-in customer, read-only, plus comments.</summary>
 [Authorize(Policy = Policies.CustomerOnly)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class PortalController : Controller
@@ -56,7 +55,6 @@ public class PortalController : Controller
         return RedirectToAction(nameof(Review), null, new { id }, "comments");
     }
 
-    // Re-renders the review page with the validation messages and what the customer typed.
     private async Task<IActionResult> ShowReviewWithErrorsAsync(int id, string customerId, CommentInputModel input)
     {
         var model = await _portal.GetReviewAsync(id, customerId);

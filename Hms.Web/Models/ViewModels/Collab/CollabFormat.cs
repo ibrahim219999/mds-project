@@ -2,7 +2,6 @@ using Hms.Web.Models.Enums;
 
 namespace Hms.Web.Models.ViewModels.Collab;
 
-/// <summary>Display helpers so every Collab page formats times and ratings the same way. Times are stored and shown in UTC.</summary>
 public static class CollabFormat
 {
     public static string Utc(DateTime value) => value.ToString("dd MMM yyyy HH:mm") + " UTC";

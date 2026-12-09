@@ -2,13 +2,13 @@
 
 ASP.NET Core MVC (.NET 10) web application for ANDtr. Employees search a dataset of FDA medical device recall notices, build risk reviews, comment on notices and share findings with customers. Customers see and comment on only the findings shared with them.
 
-Module MOD003263, Element 010-1. See `PROJECT_PLAN.md` for the plan and `docs/contract.md` for how the two team members work in parallel.
+Module MOD003263, Element 010-1. See `PROJECT_PLAN.md` for the plan and `docs/contract.md` for how the two team members worked in parallel.
 
 ## Requirements
 
 - Windows, macOS or Linux
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (on Windows run `tools\setup-dev.ps1`)
-- No database server is needed: the app uses SQLite and creates `Hms.Web/hms.db` on first run.
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (on Windows you can run `tools\setup-dev.ps1`)
+- No database server is needed: the app uses SQLite and creates `Hms.Web/hms.db` on first run, then imports the 616-row FDA dataset (583 unique notices) and creates the demo accounts.
 
 ## Run
 
@@ -16,32 +16,43 @@ Module MOD003263, Element 010-1. See `PROJECT_PLAN.md` for the plan and `docs/co
 dotnet run --project Hms.Web
 ```
 
-Then open http://localhost:5261. The database is created, migrated and seeded on start-up.
+Open http://localhost:5261 and log in.
 
-## Demo accounts
+## Demo accounts (password `Passw0rd!` for all)
 
-| Account | Role | Password |
+| Account | Role | Can do |
 |---|---|---|
-| employee@andtr.test | Employee | `Passw0rd!` |
-| customer1@acme-hospital.test | Customer | `Passw0rd!` |
-| customer2@zenmed.test | Customer | `Passw0rd!` |
+| employee@andtr.test | Employee | Search, build reviews, share, answer comments, report, manage customers |
+| customer1@acme-hospital.test | Customer | Sees the demo review shared with them, can comment |
+| customer2@zenmed.test | Customer | Sees nothing until a review is shared with them |
 
-While `Auth:UseDevAuth` is `true` in `appsettings.json` (Phase 1), you are signed in automatically and switch user from the navbar's "Dev user" menu. Set it to `false` to use the real login page.
+Customers can also register themselves on the Register page (always a Customer).
+
+`Auth:UseDevAuth` in `Hms.Web/appsettings.json` is `false`, so real login is used. Setting it to `true` signs you in automatically and adds a "Dev user" menu for switching accounts (useful for demos).
+
+## Suggested demo path
+
+1. Log in as the employee, search `tracheal`, open a notice, create a review and add notices.
+2. Rate and comment on notices, write findings, then use **Share** to give customer1 access.
+3. Log in as customer1 (private window): open the review under "Shared with me" and add a comment.
+4. Back as the employee: open **Feedback**, reply, then open the **Report** and the PDF.
+5. Try smart search with a typo: `pacemakr`.
 
 ## Test
 
 ```
 dotnet test
-dotnet test --collect:"XPlat Code Coverage"
 ```
+
+224 tests: unit tests for both members' areas, and `Hms.Tests/Integration` which starts the whole app with real login and runs the end-to-end scenario and the security checks.
 
 ## Project layout
 
 ```
 Hms.Web/    ASP.NET Core MVC app (Controllers, Models, Views, Data, Services, Auth)
-Hms.Tests/  xUnit tests
-docs/       contract, agile records, design and test documents
-tools/      setup-dev.ps1 (installs the .NET SDK and tools)
+Hms.Tests/  xUnit tests (Research = Member A, Collab = Member B, Integration = both)
+docs/       contract, agile records, design, test scripts, report support
+tools/      setup-dev.ps1, make-submission.ps1
 ```
 
 ## Reset the database

@@ -1,6 +1,5 @@
 namespace Hms.Web.Models.Enums;
 
-/// <summary>How relevant an employee judges a notice to be for a given review.</summary>
 public enum RelevanceRating
 {
     NotRated = 0,

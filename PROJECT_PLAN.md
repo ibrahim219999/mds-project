@@ -1,274 +1,257 @@
 # Project Plan: Medical Device Safety & Recall Notice Platform
 
 **Module:** MOD003263, Element 010-1 (70% of element mark). **Team:** 2 members (Member A, Member B). **Stack:** C# / ASP.NET Core MVC (.NET 10).
-**Deadline:** Wed 16 Dec 2026, 14:00 (Canvas). **Target submission:** Tue 15 Dec, 18:00. **Feedback release:** 22 Jan 2027.
+**Team deadline:** Fri 11 Dec 2026 (confirmed by the team; Canvas shows 16 Dec 14:00, so 11 Dec leaves a 5-day safety margin). **Plan started:** Fri 4 Dec.
 
-Sources: `ref/LiveBrief.pdf` (case study) and the Canvas assessment page in `ref/` (task, submission rules, rubric).
+Sources in `ref/`: `LiveBrief.pdf` (case study), the Canvas assessment page (task and rubric), `FDAdataset.xlsx` (data), `ReportTemplate2026.docx` (report template).
+
+All four flags from the first plan are now settled:
+
+| Flag | Decision |
+|---|---|
+| Team size | 2 members (Canvas assumes 5, so scope is the Must/Should/Could ladder in §6) |
+| Time | Finish by **Fri 11 Dec** |
+| Dataset | `ref/FDAdataset.xlsx`, copied into the app at `Hms.Web/Data/Seed/FDAdataset.xlsx` |
+| Report template | `ref/ReportTemplate2026.docx` (sections in §2) |
 
 ---
 
 ## 1. What we are building
 
-A web platform for the company **ANDtr** that helps employees with medical-device **risk analysis and review**.
+A web platform for **ANDtr** that helps employees with medical-device **risk analysis and review**.
 
 | Actor | Can do |
 |---|---|
-| **Employee** | Search the provided dataset of safety and recall notices, review results, select relevant notices into a risk review, comment on them, store findings, and share findings with customers |
-| **Customer** | Open only the findings shared with them, read the notices and the employee's comments, and add their own comments |
-| *Nice to have* | Smarter search, and a generated report of a risk review's findings |
+| **Employee** | Search the recall dataset, review results, select relevant notices into a risk review, comment on them, store findings, share a review with customers, read and answer customer comments, generate a report |
+| **Customer** | Open only the reviews shared with them (read-only), see the notices and the employee's comments, add their own comments |
+| *Nice to have* | Smarter search (synonyms, typo tolerance, ranking) and a generated report |
 
-The brief says to consider whether the two roles need different permissions. They do: customers are read-only except for commenting, and see only what is shared with them.
+Customers and employees have different permissions: a customer can never search the dataset, see unshared reviews, or edit anything except their own comments.
 
-## 2. What is assessed
+### The dataset (`FDAdataset.xlsx`)
 
-Each member submits **two files**: an individual report (Word or PDF, **max 15 pages**, Canvas template) and a **ZIP of the full application**. The ZIP is the same for both members. The report is marked individually.
+About 616 FDA **medical device recall** records, one sheet, 13 columns. There are no separate "safety notices", only recalls, so a `Notice` is a recall record.
 
-| Rubric criterion | Marks | What it asks for |
-|---|---|---|
-| Case study & requirements | 10 | 3–4 clear user stories each, prioritised, with your own contribution |
-| Wireframes | 7 | 4–6 wireframes linked to user stories, with design rationale |
-| Database design (ERD) | 6 | Entities, keys, relationships, and which parts you designed |
-| MVC class structure | 7 | Views, controllers and models, with responsibilities and interactions |
-| Software implementation | 20 | Your share of the code, code quality, **GitHub evidence of your commits** |
-| Testing | 15 | Many documented tests (normal, boundary, error, with expected/actual/pass-fail), failures explained, **personally written unit tests** |
-| Plan of software maintenance | 5 | A proposed maintenance plan |
-| My individual contribution | 10 | A precise account of what you did, with evidence |
-| Progress reviews (weeks 4 and 8) | 5 + 5 | Shown to the tutor |
-
-**Consequence for the plan:** every criterion is judged per person. So the work is split into **vertical slices**. Each member owns requirements, wireframes, tables, controllers, tests and commits for their own slice. A "frontend/backend" split would leave one member with weak evidence in most criteria.
-
-## 3. Flags to confirm
-
-1. **Team size.** Canvas says "a team of 5". We are 2, so scope is trimmed in §6 (only Must/Should items are committed). Tell the tutor, because the marking assumes 5 contributors.
-2. **Time.** The due date is 16 Dec and the plan starts 3 Dec, which leaves **13 days**. The "weeks 4 and 8" progress reviews have probably already happened. Ask your tutor whether they were recorded.
-3. **Dataset.** The brief says "a provided dataset", but it is **not in `ref/`**. Get it from Canvas or the tutor on day 1. Until then, Member A generates realistic sample data (§7, A1). The importer is built behind an interface so a different format is a small change.
-4. **Report template** and the case-study link are on Canvas and not in `ref/`. Download the template now.
-
-## 4. Technology and environment
-
-| Concern | Choice | Why |
-|---|---|---|
-| Framework | ASP.NET Core MVC, **.NET 10 (LTS)** | Brief requires a web app, rubric requires MVC, assignment requires C#. .NET 8 support ended Nov 2026. |
-| Database | **SQLite** via EF Core 10 | One file, no server to install, and the ZIP runs on a marker's machine. |
-| Auth | ASP.NET Core Identity with roles `Employee`, `Customer` | Standard and testable. |
-| UI | Bootstrap 5 + Razor views | Ships with the MVC template. |
-| Import | CsvHelper (plus `System.Text.Json`) | For the notice dataset. |
-| Report (nice to have) | QuestPDF (Community licence) plus a printable HTML view | PDF export. |
-| Tests | xUnit, Moq, coverlet | Unit tests and coverage. |
-| Source control | Git and a shared GitHub repo | Required evidence for the implementation mark. |
-
-**Installed on this machine (verified):**
-
-- .NET SDK 10.0.404 (only runtimes were present before).
-- `dotnet-ef` 10.0.15.
-- `dotnet-reportgenerator-globaltool`.
-- VS Code extensions: C# Dev Kit, C#, SQLite viewer, Mermaid preview.
-- Git 2.56 was already installed.
-- A throwaway MVC and xUnit project built, restored and passed its test on the SDK.
-
-**Teammate's machine:** run `powershell -ExecutionPolicy Bypass -File tools\setup-dev.ps1`.
-
-**NuGet gotcha:** the newest EF Core and Identity packages (11.x) support only .NET 11 and fail to restore on net10.0. **Always add them with `--version "10.*"`**, for example `dotnet add package Microsoft.EntityFrameworkCore.Sqlite --version "10.*"`. The same applies to the `dotnet-ef` tool, which the setup script pins.
-
-## 5. How the two of you stay independent
-
-**Rule: neither member waits on the other until the integration day.** Four mechanisms make that work.
-
-1. **Day-0 contract (joint, ~3 hours, the only pre-integration pairing).** You agree and freeze: the ERD v1, the entity classes and DbContext, a baseline migration, the route table, and a `DevAuth` stub. After that you work alone.
-2. **`DevAuth` stub.** A development-only authentication scheme that signs you in as a seeded Employee or Customer through a config switch. Member A never needs Member B's login to work. Member B's real Identity is swapped in at integration.
-3. **Own your own seed data.** Each member writes a seeder for their own tables. Member B seeds a few fake reviews and notices directly through the frozen entities, so the customer portal never waits for Member A's review screens.
-4. **Own your own files.** Each member works in separate folders and extension points (§8). Shared files (`Program.cs`, layout) are touched only on Day 0 and at integration.
-
-**Change protocol after the freeze:**
-
-- Schema changes are **additive only** (new nullable columns or new tables).
-- Log each one in `docs/contract-changes.md` with a one-line note.
-- Never edit the other member's files.
-- If you need something from the other's area, build a local stub, note it in `docs/integration-notes.md`, and resolve it on integration day.
-- Merge to `develop` yourself once your own tests pass. The other member reviews afterwards, so review never blocks you.
-
-## 6. Ownership split
-
-| | **Member A: Research Workbench** (employee side) | **Member B: Access & Collaboration** (security, sharing, customer side) |
-|---|---|---|
-| Owns | Notice import, search, risk reviews, employee comments | Identity and roles, sharing, customer portal, customer comments, report, audit |
-| Controllers | `NoticesController`, `SearchController`, `ReviewsController`, `SavedSearchController` | `AccountController`, `UsersController`, `ShareController`, `PortalController`, `FeedbackController`, `ReportController` |
-| Tables (ERD) | `Notice`, `RiskReview`, `ReviewNotice`, `SavedSearch` | `AspNetUsers`/`Roles` (Identity), `Share`, `Comment`, `AuditLog` |
-| Services | `NoticeImporter`, `SearchService`, `ReviewService` | `ShareService`, `AccessPolicy`, `CommentService`, `ReportService` |
-| Unit tests | Search and ranking, importer parsing, review rules | Access rule (customer sees only shared), comment validation, share/revoke, report totals |
-
-Balance: A carries import, search (including smart search) and the review workspace. B carries auth, sharing, the customer portal, comments, the report and audit. The report and the customer comment thread are B's, because they read A's frozen entities only.
-
-**Scope ladder (cut from the bottom if time slips):**
-
-| Priority | A | B |
-|---|---|---|
-| **Must** | Import dataset, keyword search, filters, notice detail, create review, add notices, employee comments | Login/roles, share a review with a customer, customer portal (read), customer comments, access control |
-| **Should** | Sorting, pagination, saved searches, edit and remove notices in a review | Revoke share, employee sees customer comments, user management, audit log |
-| **Could (nice to have)** | Smart search: synonyms, typo tolerance, relevance ranking, related notices | PDF report, unread-comment badge |
-
-## 7. Task plan
-
-Dates assume today is Thu 3 Dec 2026. If the deadline moves, keep the order and compress the middle.
-
-### Phase 0: Joint kickoff (Thu 3 Dec, ~3 h)
-
-| ID | Task | Done when |
-|---|---|---|
-| J1 | Create the GitHub repo, `main` and `develop` branches, `.gitignore`, `.editorconfig`, README run steps | Both can clone and push |
-| J2 | Scaffold `Hms.Web` (MVC) and `Hms.Tests` (xUnit); add packages pinned to 10.x | `dotnet build` and `dotnet test` pass for both |
-| J3 | Agree ERD v1, write entities, `AppDbContext`, one `IEntityTypeConfiguration` per entity, baseline migration | `dotnet ef database update` works for both |
-| J4 | `DevAuth` stub and two seeded dev users (Employee, Customer) | Either can "log in" as either role |
-| J5 | Layout shell with a nav partial per member (`_NavResearch`, `_NavCollab`), per-member DI extension methods called from `Program.cs` | App starts, both nav areas show |
-| J6 | Route table (§8) and each member's list of 3–4 user stories (draft) | Written into `docs/contract.md` |
-
-### Phase 1: Design and foundations (Fri 4 – Sun 6 Dec)
-
-| Day | **Member A** | **Member B** |
-|---|---|---|
-| Fri 4 | **A1** Source the dataset, else generate ~300 realistic sample notices. Write user stories (3–4 detailed, MoSCoW ranked). Wireframes A1–A3: search, results, notice detail | **B1** User stories (3–4 detailed). Wireframes B1–B3: login/register, customer shared-findings list, shared finding view |
-| Sat 5 | **A2** Wireframes A4–A6: review workspace, my reviews, selected notices with comments. ERD notes for A's tables. MVC class sketch for A. `INoticeSource` plus CSV/JSON importer and `NoticeSeeder` | **B2** Wireframes B4–B6: share management, customer-feedback view, report preview. ERD notes for B's tables. MVC class sketch for B. Identity wired behind the `Auth:UseDevAuth` switch |
-| Sun 6 | **A3** Notices list and detail pages, pagination. `SearchService` v1 (keyword AND/OR) | **B3** Register, login, logout, password rules, role policies (`[Authorize(Roles=...)]`), access-denied page |
-
-### Phase 2: Core features (Mon 7 – Wed 9 Dec)
-
-| Day | **Member A** | **Member B** |
-|---|---|---|
-| Mon 7 | **A4** Filters (type, severity, manufacturer, date range) and sorting. `SearchService` unit tests | **B4** `ShareService` (grant, revoke, list) and `AccessPolicy.CanView(review, user)`. Unit tests for the access rule. Share management page |
-| Tue 8 | **A5** Review workspace: create, edit, delete a `RiskReview`. "Add to review" from results. Relevance rating | **B5** Customer portal: list and read-only detail of shared findings, built against B's own seeded review data. Own-data-only check on every query |
-| Wed 9 | **A6** Employee comments per selected notice. Findings summary. Validation and exception handling. Saved searches | **B6** Customer comments (add, validate, XSS-safe). Employee-side feedback page showing customer comments |
-
-### Phase 3: Extras, hardening and tests (Thu 10 – Fri 11 Dec)
-
-| Day | **Member A** | **Member B** |
-|---|---|---|
-| Thu 10 | **A7** Smart search: synonym dictionary, typo tolerance (edit distance), weighted relevance score, "related notices". Unit tests | **B7** Report: printable HTML and PDF export of a review. `AuditLog` for share, view, comment. User management |
-| Fri 11 | **A8** Polish, error pages, code cleanup (rubric list below), unit tests to target. **Feature freeze, 18:00.** Manual test log: 20+ tests so far | **B8** Access-control hardening (try opening another customer's review by URL), polish, cleanup, unit tests to target. **Feature freeze, 18:00.** Manual test log: 20+ tests so far |
-
-**Code-quality list from the rubric (do before the freeze):** correct indentation, no stray whitespace, no commented-out code, no old or unused variables, all variables declared, a brief comment per section. Run `dotnet format` before each merge.
-
-### Phase 4: Integration, the first joint work since Day 0 (Sat 12 – Sun 13 Dec)
-
-| Day | Joint task |
+| Column | Meaning |
 |---|---|
-| Sat 12 | Merge `develop`. Swap `DevAuth` for Identity. Regenerate one clean migration. Combine seeders. Fix route links between A's review page and B's share page. Run the end-to-end scenario below. |
-| Sun 13 | System test and bug-fix. Each person fixes defects in their own area. Run all tests, record results. Write the README and run steps. Dry-run the ZIP on a clean folder. |
+| PRODUCT CODE / Product Code Name / Regulation Number | FDA product classification |
+| RECALL_NUMBER | Recall id such as `Z-0361-2016` (our unique key) |
+| PRODUCT_DESCRIPTION, TRADE_NAME | What was recalled |
+| RECALL_CLASS | 1, 2 or 3 (1 = most serious) |
+| CENTER_CLASSIFICATION_DT, POSTED_INTERNET_DT, TERMINATION_DT | Dates; termination blank while the recall is ongoing |
+| FEI_NUMBER, FIRM_NAME | The manufacturer / recalling firm |
+| MANUFACTURER_RECALL_REASON | Why it was recalled |
+
+The data is messy (line breaks inside cells, blank rows, text dates), so the importer is defensive and reports a summary.
+
+## 2. What is assessed (Canvas rubric and `ReportTemplate2026.docx`)
+
+Each member submits **two files**: an individual report (Word or PDF, **max 15 pages**, template) and the **ZIP of the application**. The ZIP is the same for both. Do not put source code in the report; use screenshots, diagrams, and GitHub references.
+
+| Rubric criterion | Marks | Report section | What it asks for |
+|---|---|---|---|
+| Case study & requirements | 10 | 1 (1 page) | App description, **about 12 user stories (max 15) with 3–4 per member**, how they were prioritised, **your contribution** |
+| Wireframes | 7 | 2.1 | Max 6 wireframes in total, your screens identified, design rationale |
+| Database design | 6 | 2.2 | One ERD, the elements you designed |
+| MVC class structure | 7 | 2.3 | One MVC diagram, your views, controllers, models, and how they interact |
+| Software implementation | 20 | 3 (3 pages) | Per user story: view, controller, model, **GitHub commit/branch**, problems and solutions; real GitHub evidence |
+| Testing | 15 | 4 (2 pages) | **At least 20 manual tests recorded, including failures**, with expected and actual results; unit tests optional but rewarded |
+| Software maintenance plan | 5 | 5 (0.5 page) | Two-year maintenance needs, with one issue from your own code |
+| My individual contribution | 10 | 6 (1 page) | Table: area, contribution, evidence |
+| Individual reflection | 10 | 7 (1 page) | Specific evidence: challenges, a technical decision, what you learned from Agile |
+| Progress reviews (weeks 4 and 8) | 5 + 5 | n/a | Likely already past; ask your tutor |
+
+Every item is judged per person, so work is split into **vertical slices**: each member owns stories, wireframes, tables, controllers, tests and commits for their slice.
+
+## 3. Technology and environment
+
+| Concern | Choice |
+|---|---|
+| Framework | ASP.NET Core MVC, **.NET 10 (LTS)** (.NET 8 support ended Nov 2026) |
+| Database | **SQLite** via EF Core 10 (one file, no server; created and seeded on first run) |
+| Auth | ASP.NET Core Identity, roles `Employee` and `Customer`; **DevAuth** stub in Phase 1 |
+| UI | Razor views, Bootstrap 5 |
+| Import / report | ClosedXML (reads the `.xlsx`), QuestPDF Community (PDF) |
+| Tests | xUnit, Moq, SQLite in-memory (`TestDb`), coverlet |
+
+**Installed on this machine:** .NET SDK 10.0.404, `dotnet-ef` 10.0.15, report generator, VS Code C#/SQLite/Mermaid extensions. A teammate on another PC runs `tools\setup-dev.ps1`.
+
+**NuGet gotcha:** newest EF Core / Identity packages (11.x) only support .NET 11. Add them with `--version "10.*"` (the csproj already does).
+
+## 4. Phase structure
+
+| Phase | What | Who | When |
+|---|---|---|---|
+| **Phase 0** | Shared scaffold on `main` (done) | joint | Fri 4 Dec |
+| **Phase 1** | Each member builds and commits their slice **on their own branch**, using Agile sprints | A and B separately, no dependency | Fri 4 – Sun 6 Dec |
+| **Phase 2** | Merge both branches, switch to real login, integration testing, reports (technical part built on `integration/phase-2`) | together | Mon 7 – Fri 11 Dec |
+
+### How independence works
+
+Both branches start from the same Phase 0 commit and each owns a **different set of files** (`docs/contract.md` §2 has the table). So the two branches merge without conflicts, and neither member needs the other's code to run their own branch.
+
+- **Frozen baseline:** entities, `AppDbContext`, one baseline migration, `Program.cs`, layout, `Auth/`.
+- **`DevAuth`:** an automatic login as a demo user, switchable from a navbar menu, so nobody waits for real login.
+- **Own seed data:** A seeds the real notices; B seeds clearly-named `DEMO-` notices when none exist, so the customer side works alone.
+- **Placeholder controllers:** every route already exists. Each member overwrites only their own.
+- **Change protocol:** additive changes only, logged in `docs/contract-changes.md`.
+
+## 5. Ownership split
+
+| | **Member A: Research Workbench** (employee side) | **Member B: Access & Collaboration** |
+|---|---|---|
+| User stories led | US1 Search · US2 Filter, sort, save search · US3 Notice details · US4 Reviews · US5 Comments and findings · US6 Smart search | US7 Login and roles · US8 Share / revoke · US9 Customer portal · US10 Customer comments · US11 Feedback and replies · US12 Report |
+| Controllers | `Notices`, `Search`, `Reviews`, `SavedSearch` | `Account`, `Users`, `Share`, `Portal`, `Feedback`, `Report` |
+| Tables | `Notice`, `RiskReview`, `ReviewNotice`, `SavedSearch` | Identity users/roles, `Share`, `Comment`, `AuditLog` |
+| Services | importer, search, smart search, review | share, access policy, comments, audit, report |
+
+**Template note:** the report asks for 3–4 user stories per member. Each of you *leads* six stories in the product backlog, but in your report pick the 3–4 you contributed to most and describe those in depth.
+
+**Scope ladder** (cut from the bottom if time slips): **Must** = US1, US3, US4, US5 (A) and US7, US8, US9, US10 (B). **Should** = filters, saved searches (A) and revoke, feedback, audit (B). **Could** = US6 smart search (A) and US12 report (B).
+
+## 6. Phase 1 in detail (Agile sprints, parallel branches)
+
+Backlog: `docs/agile/product-backlog.md`. Sprint plan: `docs/agile/sprint-plan.md`.
+
+| Sprint | Member A | Member B |
+|---|---|---|
+| **1: foundations** | Dataset importer and seeder, keyword search (US1), notice list and details (US3) | Real login, roles, register, customer management (US7), first version of sharing (US8) |
+| **2: core** | Filters, sort, paging, saved searches (US2), reviews with notices, ratings, comments, findings (US4, US5) | Customer portal (US9), customer comments (US10), revoke share |
+| **3: extras and hardening** | Smart search (US6), validation, unit tests | Feedback and replies (US11), report and PDF (US12), audit log, access-control hardening, unit tests |
+
+**What is already built for each branch (Phase 1 output):** the code, unit tests, a sprint log, wireframes, an ERD fragment, an MVC diagram, and a written manual test script (expected results only). They are in each worktree and listed in the hand-over notes.
+
+### Your Phase 1 tasks (the human part, Fri 4 – Sun 6 Dec)
+
+1. **Run your branch and read your code.** You must be able to explain every file you are submitting (see §9).
+2. **Commit** your branch under your own GitHub account, in small commits that name the user story (suggested below).
+3. **Run your manual tests** from `docs/testing/manual-tests-X.md` and fill in the *Actual result* and *Pass/Fail* columns honestly. Fix real failures on your branch and keep the failed run in the record (the rubric rewards investigated failures).
+4. Turn your wireframes into proper figures (draw.io, Figma or Balsamiq) and render your ERD / MVC Mermaid diagrams.
+5. Push your branch and open a draft pull request into `main`.
+
+**Git hand-over steps (per member, in your own worktree):**
+
+```powershell
+# One-time: let each worktree have its own git identity (plain "git config" would be shared by all worktrees)
+cd C:\Users\noman\Desktop\hms
+git config extensions.worktreeConfig true
+
+# Optional: put a real author on the scaffold commit (use the account of whoever pushes main), then re-point both branches
+git config --worktree user.name "Name of main's pusher"; git config --worktree user.email "pusher@example.com"
+git commit --amend --reset-author --no-edit
+
+# Member A worktree: own identity, and re-point the branch (uncommitted files stay as they are)
+cd ..\hms-member-a
+git config --worktree user.name "Member A name"; git config --worktree user.email "a@example.com"
+git reset --soft main
+
+# Member B worktree
+cd ..\hms-member-b
+git config --worktree user.name "Member B name"; git config --worktree user.email "b@example.com"
+git reset --soft main
+```
+
+Then commit story by story, for example (Member A):
+
+```powershell
+git add Hms.Web/Services/Research/Import* Hms.Web/Data/Seed/NoticeSeeder.cs
+git commit -m "US1: import FDA recall dataset from Excel with a summary"
+git add Hms.Web/Controllers/NoticesController.cs Hms.Web/Views/Notices
+git commit -m "US3: notice list and details pages"
+```
+
+Make each commit when you really have reviewed and tested that piece. Do not backdate commits or fake timestamps: the history is evidence of your own work and markers read it.
+
+## 7. Phase 2: merge and finish (Mon 7 – Fri 11 Dec)
+
+### Status: the technical part of Phase 2 is built on branch `integration/phase-2`
+
+Worktree: `C:\Users\noman\Desktop\hms-integration`. Details: `docs/phase2/integration-log.md`.
+
+| Done (verified by running it) | Result |
+|---|---|
+| Both slices combined (trial `git merge` in a scratch clone) | 0 conflicts |
+| `Auth:UseDevAuth` switched to `false`, real login for both roles | works |
+| Automated end-to-end scenario and security tests (`Hms.Tests/Integration`) | 26 tests green; 224 tests in total |
+| Code-quality gate (`dotnet format --verify-no-changes`, 0 warnings, no TODO / commented-out code / `Html.Raw`) | clean |
+| Submission ZIP (`tools\make-submission.ps1`) dry-run from a clean extract | builds, tests pass, runs |
+| Report-support documents: combined user stories, ERD, MVC, maintenance plan | `docs/report-support/` |
+
+**Update 6 Dec:** the 17-step manual walkthrough has been run and passed; screenshots and ERD/MVC figures are in `docs/report-support/`.
+
+**Not done, and cannot be done by an assistant:** committing under your accounts, running the manual tests by hand, checking the UI in a browser, drawing the final wireframe/ERD/MVC figures, writing your reports and reflections, and the AI-use declaration. Code coverage could not be measured with the available tools on .NET 10, so do not quote a percentage.
+
+### Turning `integration/phase-2` into a real merge
+
+The integration worktree holds an uncommitted combined copy, because neither feature branch has commits yet. After you have committed both feature branches (section 6):
+
+```powershell
+cd C:\Users\noman\Desktop\hms-integration
+git config --worktree user.name "Name"; git config --worktree user.email "email"   # who authors the merge commits
+powershell -ExecutionPolicy Bypass -File tools\phase2-merge.ps1
+git status      # shows the Phase 2 files; review them, then:
+git add -A; git commit -m "Phase 2: real login, integration tests, submission tooling and report support"
+```
+
+The script refuses to run unless both branches have commits, backs up the Phase 2 files, merges the two branches with `--no-ff`, copies the Phase 2 files back, then builds and tests. It was tested on a scratch clone.
+
+### Remaining schedule (your work)
+
+| Day | Tasks |
+|---|---|
+| **Fri 4 – Sun 6** | Commit both branches (section 6). Run and read your own code. Run your manual tests and record real results. |
+| **Mon 7** | Run `tools\phase2-merge.ps1`, push `integration/phase-2`, open the pull request into `main`. Run the **cross-role tests** in `docs/testing/cross-role-tests.md` by hand. Decide the open items in `docs/integration-notes.md` (for example blocking deletion of a shared review). |
+| **Tue 8** | Check every page in a real browser, desktop and phone width; fix defects, each in their own area. Take screenshots for the report. |
+| **Wed 9** | Final manual-test pass for both members, final README check, run `tools\make-submission.ps1` and test the ZIP on a clean folder. |
+| **Thu 10** | Write the individual reports (separately, from `docs/report-support/` and your own design docs). Submit if ready. |
+| **Fri 11** | **Deadline.** Buffer only. |
 
 **End-to-end scenario (must pass):**
 
-1. Employee logs in and searches for a device.
-2. Employee creates a review and adds three notices.
-3. Employee comments on the notices.
-4. Employee shares the review with Customer 1.
-5. Customer 1 logs in and sees only that review.
-6. Customer 1 adds a comment.
-7. Customer 2 cannot open the review, including by direct URL.
-8. Employee sees the customer's comment.
-9. Employee exports the report.
+1. Employee logs in and searches for a device (try a typo and a synonym).
+2. Employee creates a review and adds three notices; rates them and comments.
+3. Employee writes findings and shares the review with Customer 1.
+4. Customer 1 logs in and sees only that review; adds a comment.
+5. Customer 2 cannot open the review, even by typing its URL.
+6. Employee sees and answers the customer comment, then exports the report (HTML and PDF).
+7. Employee revokes Customer 1; Customer 1 can no longer open it.
 
-### Phase 5: Reports and submission (Mon 14 – Wed 16 Dec)
+## 8. Testing plan
 
-| Day | **Member A** | **Member B** |
-|---|---|---|
-| Mon 14 | Individual report, own sections: requirements, wireframes, ERD, MVC, implementation evidence (GitHub screenshots, commit log), testing log and unit tests, maintenance plan, individual contribution | Same, for B's slice |
-| Tue 15 | Peer-proofread the other's report for accuracy of shared facts only, then submit report PDF and ZIP by **18:00** | Same |
-| Wed 16 | Buffer only. **Hard deadline 14:00.** Do not rely on it. | Buffer only |
+- **Unit tests (xUnit):** each member's slice has 25+ tests in `Hms.Tests/Research` or `Hms.Tests/Collab`; the baseline adds a few shared ones. `dotnet test` must be green before every merge.
+- **Manual tests:** each member runs **at least 25** from their script (the template needs 20 minimum), records Actual and Pass/Fail, and **keeps the failures** with what caused them and how they were fixed.
+- **Cross-role security tests (joint, Wed 9):** direct URL to another customer's review, customer on employee routes, anonymous access, script text in a comment, over-long input, open-redirect return URL.
+- **Coverage:** could not be measured with the tools available on .NET 10 (see `docs/phase2/integration-log.md`); report the number of tests and what they cover instead of a percentage.
 
-**Report rule:** the two reports must be written separately. Shared facts (case study, final architecture) are fine, but the individual-contribution wording must be your own and must match the Git history.
+## 9. Academic integrity and AI use (read this)
 
-## 8. Technical contract (frozen on Day 0)
+The code, tests and design documents for Phase 1 were written with an AI assistant (Claude Code). Your module is assessed individually, and the report asks you to explain *your* contribution and reflect on *your* decisions.
 
-**Repo layout**
+- Check ARU's current rules on generative-AI use for assessed work, and your tutor's, **before submitting**. Declare the AI assistance in your report if the rules require it, and describe your contribution accurately (what you reviewed, tested, fixed, decided, and changed). Do not claim authorship of work you did not do.
+- Be able to explain every class you submit, because a tutor can ask. Read and run your branch, change something small on purpose (a rule, a message, a filter), and write the reflection from your real experience.
+- Never alter commit dates or author details to make the history look different from what happened.
 
-```
-hms/
-  Hms.sln
-  Hms.Web/
-    Controllers/        (one file per controller, owned as in §6)
-    Models/             (frozen entities from Day 0; ViewModels owned by their author)
-    Data/               (AppDbContext, Configurations/, Migrations/, Seed/NoticeSeeder.cs (A), Seed/CollabSeeder.cs (B))
-    Services/Research/  (A)
-    Services/Collab/    (B)
-    Views/<Controller>/
-    Views/Shared/       (_Layout, _NavResearch (A), _NavCollab (B))
-    Extensions/         ResearchModule.cs (A), CollabModule.cs (B)
-  Hms.Tests/
-    Research/ (A)   Collab/ (B)
-  docs/   contract.md, contract-changes.md, integration-notes.md, test-log-A.md, test-log-B.md
-  tools/  setup-dev.ps1
-```
+## 10. Risks
 
-**Entities (ERD v1, to be refined on Day 0):**
+| Risk | Mitigation |
+|---|---|
+| Short timeline (7 days left) | Phase 1 is done in parallel up front; Phase 2 is mostly merge and test. Cut Could items first. |
+| You do not fully understand code you did not write | §9: read, run, modify, and test it on your branch before Phase 2. |
+| Merge conflicts | Strict file ownership (`docs/contract.md` §2), separate DI modules and nav partials, no feature-branch migrations. |
+| Auth swap breaks something | Both auth modes produce identical claims; test with `UseDevAuth=false` on Mon 7. |
+| Marker cannot run the ZIP | README run steps, SQLite DB created on first run, SDK version stated, dry run from a clean folder on Wed 9. |
+| One member falls behind | Nothing blocks on the other; the Must stories of either branch still ship. |
+| Dataset oddities | Importer reports skipped and duplicate rows; covered by unit tests against the real file. |
 
-| Entity | Key fields | Owner |
-|---|---|---|
-| `Notice` | Id, ExternalRef, Title, Manufacturer, DeviceName, DeviceCategory, NoticeType (Safety/Recall), Severity, DatePublished, Source, Summary, ActionRequired, SourceUrl | A |
-| `RiskReview` | Id, Title, Description, DeviceUnderReview, Status (Draft/Shared/Closed), CreatedById, CreatedAt, UpdatedAt | A |
-| `ReviewNotice` | ReviewId, NoticeId (composite key), Relevance, EmployeeComment, AddedAt | A |
-| `SavedSearch` | Id, OwnerId, Name, QueryJson, CreatedAt | A |
-| `ApplicationUser` (Identity) | Id, DisplayName, Organisation, Role (Employee/Customer) | B |
-| `Share` | Id, ReviewId, CustomerId, SharedById, SharedAt, RevokedAt | B |
-| `Comment` | Id, ReviewId, NoticeId (nullable), AuthorId, AuthorRole, Text, CreatedAt | B |
-| `AuditLog` | Id, UserId, Action, ReviewId, Timestamp | B |
+## 11. Final submission checklist
 
-**Relationships:** one `RiskReview` has many `ReviewNotice` rows, and one `Notice` appears in many reviews (many-to-many through `ReviewNotice`). One `RiskReview` has many `Share` rows, so it can be shared with several customers. One `RiskReview` has many `Comment` rows, optionally tied to one notice.
-
-**Routes:**
-
-| Area | Route | Owner |
-|---|---|---|
-| Search and notices | `/Notices`, `/Notices/Details/{id}`, `/Search` | A |
-| Reviews | `/Reviews`, `/Reviews/Details/{id}`, `/Reviews/Create` | A |
-| Sharing | `/Share/Manage/{reviewId}` (A's review page only *links* here) | B |
-| Customer portal | `/Portal`, `/Portal/Review/{id}` | B |
-| Feedback | `/Feedback/Review/{reviewId}` | B |
-| Report | `/Report/Review/{reviewId}` | B |
-| Account | `/Account/Login`, `/Account/Register` | B |
-
-## 9. Testing plan
-
-- **Unit tests (xUnit):** each member writes their own and keeps them in their own folder. Target **15+ each** covering normal, boundary and error cases.
-  - A: search matching and ranking, empty or very long queries, importer rejects malformed rows, review rules (duplicate notice, empty title).
-  - B: customer cannot read an unshared or revoked review, a share is idempotent, a comment is rejected when empty or over the length limit, report totals are correct.
-- **Manual tests:** each member keeps a log with columns *ID, area, steps, expected, actual, pass/fail, defect/fix*. Target **40+ each**. Include normal, boundary and error cases, and **keep the failures**. The rubric rewards investigated failures, not a clean sheet.
-- **Cross-role security tests (joint, Sun 13):** direct URL to another customer's review, customer hitting an employee route, expired session, script text in a comment.
-- **Coverage:** `dotnet test --collect:"XPlat Code Coverage"`, then `reportgenerator`, for a screenshot in the report.
-
-## 10. Git and evidence workflow
-
-- Branches: `main` (releases only), `develop` (integration), and `feature/a-*` and `feature/b-*` per member.
-- Commit small and often, with meaningful messages (for example "Add keyword AND/OR search with unit tests"). The assessors read the history.
-- Each member authors their own commits under their own name and email. No pair-committing under one account.
-- Take dated screenshots of your commits and PRs for the report as you go.
-
-## 11. Risks
-
-| Risk | Likelihood | Mitigation |
-|---|---|---|
-| Dataset not available or an unexpected format | Medium | Importer behind `INoticeSource`. Sample data until the real one arrives. Ask on day 1. |
-| 13 days is short for two people | High | The Must / Should / Could ladder in §6. Freeze features on Fri 11. Nice-to-haves are cut first. |
-| Merge conflicts in shared files | Medium | Separate folders, per-member DI modules and nav partials, one config class per entity. Shared files only change on Day 0 and Sat 12. |
-| Migration conflicts | Medium | Baseline migration on Day 0, additive-only changes afterwards, regenerate one clean migration at integration. |
-| Auth swap breaks things on integration day | Medium | `DevAuth` and Identity share the same role names and claims, agreed on Day 0. |
-| Marker cannot run the ZIP | Medium | README with exact steps, the SQLite file created and seeded on first run, SDK version stated, a dry run from a clean folder on Sun 13. |
-| One member falls behind | Medium | The ladder lets the other member's Must items still ship. Check in 15 minutes each day, without making any task wait on it. |
-| Unequal Git evidence | Low | Keep commits per member balanced. Each member owns an equal-sized slice. |
-
-## 12. Definition of done (per feature)
-
-1. Works against the member's own seed data under `DevAuth`.
-2. Input validated and errors handled (no unhandled exception pages).
-3. Unit tests written and passing, manual tests logged.
-4. `dotnet format` run, no commented-out code, brief section comments.
-5. Merged to `develop`.
-
-## 13. Final submission checklist
-
-- [ ] Individual report ≤ 15 pages, on the Canvas template, PDF or DOCX (not zipped)
-- [ ] ZIP of the full application (no `bin/` or `obj/`), with README and run steps
-- [ ] App builds and runs from a clean extract, and the seeded database works
-- [ ] GitHub history, screenshots and unit test results in the report
-- [ ] Wireframes (4–6), ERD, MVC class diagram and user stories in the report
-- [ ] Test log with expected/actual/pass-fail, plus failures explained
-- [ ] Maintenance plan and individual contribution sections
-- [ ] Submitted by **Tue 15 Dec 18:00**, deadline Wed 16 Dec 14:00
+- [ ] Report: template followed, ≤ 15 pages, DOCX or PDF (not zipped), no source code in it
+- [ ] About 12 user stories listed; 3–4 explained as yours; prioritisation described
+- [ ] Wireframes (≤ 6 total, yours marked), one ERD, one MVC diagram
+- [ ] Implementation section: per story, view / controller / model / GitHub commit / problems / fixes
+- [ ] Testing section: ≥ 20 manual tests with Expected, Actual, Pass/Fail (failures included); unit tests mentioned
+- [ ] Maintenance plan (two years, including one issue in your own code)
+- [ ] Individual contribution table and reflection
+- [ ] AI-use declaration if required (§9)
+- [ ] ZIP of the full application (no `bin/`, `obj/`, `hms.db`), README, builds and runs from a clean extract
+- [ ] Submitted before **Fri 11 Dec** (Canvas closes Wed 16 Dec 14:00)
