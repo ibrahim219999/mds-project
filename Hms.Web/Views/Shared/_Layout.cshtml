@@ -3,25 +3,32 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a2540" />
     <title>@ViewData["Title"] - Recall Notice Platform</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b6e99' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z'/%3E%3Cpath d='M12 8v6M9 11h6'/%3E%3C/svg%3E" />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Hms.Web.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">ANDtr Recall Notices</a>
+<body class="app-body">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="app-header no-print">
+        <nav class="navbar navbar-expand-lg navbar-dark app-navbar" aria-label="Main navigation">
+            <div class="container-xl app-container">
+                <a class="navbar-brand app-brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" /><path d="M12 8v6M9 11h6" /></svg>
+                    </span>
+                    <span class="brand-text"><strong>Recall Notices</strong><small>ANDtr risk review</small></span>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav me-auto">
+                    <ul class="navbar-nav flex-grow-1 align-items-lg-center">
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
-                        @* Member A's navigation links live in _NavResearch; Member B's in _NavCollab. *@
                         <partial name="_NavResearch" />
                         <partial name="_NavCollab" />
                     </ul>
@@ -30,15 +37,18 @@
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-4">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">&copy; 2026 ANDtr - Medical Device Safety and Recall Notice Platform</div>
+    <main id="main" role="main" class="container-xl app-container py-4">
+        @RenderBody()
+    </main>
+
+    <footer class="app-footer no-print">
+        <div class="container-xl app-container d-flex flex-wrap justify-content-between gap-2">
+            <span>&copy; 2026 ANDtr &middot; Medical Device Safety and Recall Notice Platform</span>
+            <span>Recall data: FDA medical device recalls</span>
+        </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
